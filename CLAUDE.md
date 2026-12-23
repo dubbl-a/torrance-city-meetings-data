@@ -49,10 +49,11 @@ Topic-specific rules load only when a matching path is open. Grep
 
 ## Build-time guards
 
-`node .house/check.mjs` is the only gate. It resolves every backticked token in
+`node .house/check.mjs` is the documentation gate. It resolves every backticked token in
 a scanned document against the repository, so a claim about a table, a column or
 a query file fails the run on the commit that makes it wrong. Run it before
-opening a pull request.
+opening a pull request. CI runs it too, then scans the git history for secrets
+with `scripts/house/scan-dist-secrets.mjs`.
 
 ## What not to do
 
