@@ -40,10 +40,12 @@ Topic-specific rules load only when a matching path is open. Grep
 
 | File | Loads when working in | Covers |
 | --- | --- | --- |
-| `.claude/rules/house/docs.md` | `README.md`, `CHANGELOG.md`, `.claude/rules/**` | anchoring claims, file budgets, the docs gate |
-| `.claude/rules/house/github.md` | `.github/**` | workflows, issue templates, the Actions budget |
+| `.claude/rules/house/docs.md` | `CLAUDE.md`, `README.md`, `CHANGELOG.md`, `DATA-DICTIONARY.md`, `.claude/rules/**` | anchoring claims, file budgets, the docs gate |
+| `.claude/rules/house/github.md` | `.github/**`, `.githooks/**` | workflows, issue templates, git hooks, the Actions budget |
 | `.claude/rules/house/engineering.md` | `scripts/**` | the small amount of vendored tooling |
-| `.claude/rules/house/claude-code.md` | `.claude/**` | rule-file and settings conventions |
+| `.claude/rules/house/claude-code.md` | `.claude/**`, `CLAUDE.md` | rule-file conventions |
+| `.claude/rules/house/claude-code-sessions.md` | `.claude/**`, `CLAUDE.md` | how sessions and subagents are run |
+| `.claude/rules/house/claude-code-hooks.md` | `.claude/settings*.json` | hooks and committed settings |
 
 ## Build-time guards
 

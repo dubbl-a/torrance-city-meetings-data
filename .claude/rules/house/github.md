@@ -1,159 +1,143 @@
 ---
 paths:
-  - .github/**
+  - ".github/**"
+  - ".githooks/**"
 ---
-<!-- house-managed v0.6.0 module=github source=modules/github/rules/github.md body-sha256=a30f20c56d3b1b851f7cccc7bfb1a380e0ee5e737b3335b97d2a51b708cd7a17 DO NOT EDIT: propose upstream (see docs in dubbl-a/house-rules), record a deviation, or house render --force-managed <path> -->
-<!-- house source rule file; vendored into consuming repos by /house-rules:sync -->
+<!-- house-managed v0.31.1 module=github source=modules/github/rules/github.md body-sha256=8f78aea7da51cff8ca7cbcdca6b8498681f830f7d35eb08813838ca2dddaa77e DO NOT EDIT: propose upstream (see docs in dubbl-a/house-rules), record a deviation, or house render --force-managed <path> -->
+<!-- Source vendored by /house-rules:sync -->
 
 # GitHub, CI, and credentials
 
-How work reaches the default branch, what CI is allowed to know, and where credentials are not.
-Each rule names the thing that enforces it, or says plainly that nothing does.
+Background and evidence: the same heading in the house-rules package's `docs/handbook/github.md`.
 
 ## Gate every PR on checks that need no credential, and name what is not gated
 
-Gate on file-only checks, so the gate runs with no database, no network, and no secret to leak. Push everything stateful to a pipeline retro or a local pre-deploy step.
-Name what is deliberately not gated, and why, inside the workflow that does the gating, because an unstated gap reads as coverage.
-Run the same set from one local command before opening the PR, and fail loudly on a missing secret before any lane starts.
-Anchor: the rendered `.github/workflows/pr-checks.yml`, whose wall-time target and concurrency policy ship with the pr-checks.yml template; `npm run check:house` runs the same set locally. A hosted agent review posts a neutral check that never blocks a merge, so it is one of the gaps to name rather than a gate to lean on.
-Receipts: `docs/handbook/github.md#gate-every-pr-on-checks-that-need-no-credential-and-name-what-is-not-gated`
+Gate on file-only checks, so the gate runs with no database, network, or secret to leak. Push stateful checks to a retro or a local pre-deploy step.
+Name what is deliberately not gated, and why, inside the workflow that gates: an unstated gap reads as coverage.
+Run the same set locally before opening the PR, and fail loudly on a missing secret before any lane starts.
+Anchor: `.github/workflows/pr-checks.yml`, a scaffold with a wall-time target, concurrency, and a header naming what is not gated, which `house render --apply` offers once, where the file is absent (`--scaffold` offers it again); `node .house/check.mjs --only=workflows` warns (`pr-credential`) when a pull-request workflow reads a secret other than `GITHUB_TOKEN` or grants a write permission. An agent review, hosted or local, blocks nothing: name it a gap, not a gate.
 
 ## Give a workflow read-only permissions and pin every action by SHA
 
-Declare read-only `permissions:` on every workflow and grant write per job, because anyone with write access to the repo can read every secret configured for it. Write the reason for the permission set beside the block.
-Pin every third-party action to a full-length commit SHA, the only immutable reference a tag cannot fake.
-Never interpolate event data straight into a `run:` block; route it through an intermediate variable, and never check out untrusted code in a privileged trigger.
-Anchor: the rendered `.github/workflows/pr-checks.yml` ships the read-only default and the SHA pins; copy it when you add a workflow.
-Receipts: `docs/handbook/github.md#give-a-workflow-read-only-permissions-and-pin-every-action-by-sha`
+Declare read-only `permissions:` on every workflow and grant write per job, since repo write access can read every configured secret. Write the reason beside the block.
+Pin every third-party action to a full-length commit SHA, the only reference a tag cannot fake.
+Never interpolate event data into a `run:` block or an agent's prompt input; route it through a variable, and never check out untrusted code, or expose a secret to it, in a privileged trigger.
+An agent step over a checkout runs that checkout's code too, since a print-mode run skips the trust dialog and still runs the committed hooks, env block and MCP servers, so pass `--setting-sources user`, or `--bare` where an API key authenticates the step, to any agent step whose checkout you do not trust.
+Anchor: `node .house/check.mjs --only=workflows` fails on a `uses:` not pinned by SHA, a workflow with no top-level `permissions:`, event data in a `run:` block or an agent's prompt input, and a `pull_request_target` checkout of the pull request head; the rendered `.github/workflows/pr-checks.yml` ships the read-only default and SHA pins to copy. A workflow the agent platform's setup installs counts too: same permissions, same pins. Its shared app's permissions cannot be narrowed, so where only the action needs an app, a custom one is the least-privilege route.
 
 ## Budget Actions minutes as account-wide money
 
-Treat CI minutes as one pool shared by every repo on the account, billed per job with a per-job minimum, so the number of runs costs as much as their duration.
-Pause an expensive cron by hand, then ship a one-shot job to re-enable it, because a token cannot re-enable another repo's workflow.
-Read the check-run annotation when a run dies at startup, because a billing failure carries no logs and looks nothing like a code failure.
-Anchor: `node .house/check.mjs --only=minutes` estimates scheduled runs against `actionsBudgetMinutes`; the platform's own spending budget is the hard stop. An agent workflow caps nothing on its own, and its runner minutes draw on the same account pool as every other job.
-Receipts: `docs/handbook/github.md#budget-actions-minutes-as-account-wide-money`
+Treat CI minutes as one pool shared by every repo on the account, billed per job with a per-job minimum, so run count costs like duration.
+Pause an expensive cron by hand, then ship a one-shot job to re-enable it, since a token cannot re-enable another repo's workflow.
+Read the check-run annotation when a run dies at startup: a billing failure carries no logs and looks nothing like code failure.
+Set `timeout-minutes` on every job near a small multiple of its normal run time, so a hung job costs minutes rather than GitHub's 360-minute default against the shared pool; `plugins/house/templates/pr-checks.yml` sets 5.
+Set the slot to null on a public repo, since its minutes are unmetered, and let the check say so instead of estimating against a stale budget.
+Anchor: `node .house/check.mjs --only=minutes` estimates scheduled runs against `actionsBudgetMinutes`, a default when unset, and warns, never fails, when the estimate runs over; the platform's spending budget is the hard stop. An agent workflow sets no turn or spend cap unless its `claude_args` pass `--max-turns` or `--max-budget-usd`, neither of which bounds wall time, and a print-mode run waits on background work after its last turn, so the job's `timeout-minutes` is the wall-clock stop; its minutes draw from the same pool.
 
 ## Open an issue instead of failing a scheduled run, and comment out a cron with its reason
 
-Have a scheduled audit open or update an issue rather than turn the run red, because a recurring red X trains you to ignore the run.
-Keep a read-only data-quality report non-failing on purpose, and say so in a comment, so a data finding never reads as a broken build.
-Comment a cron out with its reason instead of deleting it, so restoring the cadence is two lines. Verify a stale issue's premise against current code and live data before planning against it.
-Anchor: none (because a failure policy is a per-workflow editorial choice that no checker can read).
-Receipts: `docs/handbook/github.md#open-an-issue-instead-of-failing-a-scheduled-run-and-comment-out-a-cron-with-its-reason`
+Have a scheduled audit open or update an issue rather than turn the run red, since a recurring red X trains you to ignore it.
+Keep a read-only data-quality report non-failing on purpose, and say so in a comment, so a finding never reads as a broken build.
+Comment a cron out with its reason instead of deleting it, so restoring the cadence is two lines. Verify a stale issue's premise against current code and live data first.
+A local scheduled job (launchd, cron) cannot report its own failure to start, so where a silent miss would cost you, give it a watcher outside itself: a missed-run check that reads the expected output or the scheduler's last exit status.
+Anchor: none (because a failure policy is a per-workflow editorial choice no checker can read). A scheduled agent run writes only to its run log unless its prompt directs it to post and its `--allowedTools` names the issue command, with the whole list in one quoted value (from Claude Code 2.1.333 some lists given as several values stop the launch), since a print-mode run denies any call that needs approval and ignores the committed allow rules in a folder never trusted, so grant it on the command line before counting on the issue.
 
 ## Turn on push protection, head-branch deletion, and grouped dependency updates
 
-Turn on secret scanning push protection, which blocks a credential before it is in history rather than after.
-Turn on automatic deletion of head branches so a merged branch stops accumulating.
-Configure grouped dependency updates and leave security updates on, because grouping cuts PR volume without muting the updates that matter.
-Anchor: the rendered `.github/dependabot.yml` carries the grouping; the other two are repository settings, so confirm them in settings at adoption.
-Receipts: `docs/handbook/github.md#turn-on-push-protection-head-branch-deletion-and-grouped-dependency-updates`
+Turn on secret scanning push protection and automatic head-branch deletion, and group dependency updates with security updates left on, so a credential is blocked before history and grouping cuts volume without muting what matters.
+Where the plan refuses push protection, scan content instead with the house scanner: `scripts/house/scan-dist-secrets.mjs --history --rev=HEAD` in CI over the full history the checked-out commit carries (a branch never opened as a PR is not scanned there) plus `--staged` in a pre-commit hook, since the path-only backstop lets a pasted key reach history. It catches eight named key formats (AWS, GitHub, Slack, Stripe, Google, Anthropic, OpenAI, a PEM header) in CI and in the hook, and the values in `.dev.vars` in the hook only, since CI has no such file. A key format outside that list gets through, which a broad scanner would catch, and it skips binary blobs and blobs over 2 MiB.
+Anchor: the rendered `.github/dependabot.yml` carries the grouping and a cooldown, and `node .house/check.mjs --only=workflows` warns on an update entry with no cooldown; the other two are repository settings, confirmed at adoption. The content-scanning fallback is the `25-secret-content` scaffold and a `secret-scan` job in the pr-checks template, both written only where absent, so an adopter's existing `pr-checks.yml` takes the job by hand, and nothing checks that it was added.
+
+## Protect the default branch at the remote, and name an owner for what runs with privilege
+
+Require a pull request and passing required checks before the default branch moves, since the local hook floor binds only a machine that armed it, auto mode allows a push to the default branch by default, and a cloud run's `claude/` branch prefix is a default, not a restriction.
+When a required check's job becomes a matrix, each leg reports under its own name and the required name never reports, and a plain `needs: [matrix]` job is skipped when a leg fails, which GitHub reports as success; so give the required name to one aggregator job with `if: always()` that tests every `needs.<job>.result` equals `success`, routed through `env:`, and set `fail-fast: false` on the matrix.
+After merging a PR whose checks ran against an older base, re-run the gate on the merged default branch, or require branches to be up to date, since two PRs that each pass can together break it.
+Once the repo has a second maintainer, require a review from someone other than the author and name code owners for workflow, release, and agent config files, so a change to what runs with privilege reaches a named reviewer; a solo repo has nobody to route to, and its required checks are the gate.
+Turn on multi-factor sign-in for every account with write access, enforced by the organization where there is one, and give each collaborator the least role that works.
+Anchor: where there is a second maintainer, a code-owners file covering the workflow directory is the part a repo file carries, and `node .house/check.mjs --only=workflows` warns when none covers it (a solo repo records why as a waiver); the branch rule and the required checks are repository settings and the sign-in requirement an organization or account one, each confirmed at adoption like push protection.
 
 ## Make the PR template force a docs-check answer
 
-Ask every PR for a summary, a test plan, and a docs check.
-Make the docs check binary: either the docs edit is in this PR, or the PR says why none is needed.
-Keep the template in the platform's own directory, which is the first place it is looked for.
-Anchor: the rendered `.github/PULL_REQUEST_TEMPLATE.md`. A hosted review flags stale docs only as a non-blocking nit on newly introduced drift, and only where it runs, so the template is what makes the answer mandatory.
-Receipts: `docs/handbook/github.md#make-the-pr-template-force-a-docs-check-answer`
+Ask every PR for a summary, a test plan, and a binary docs check: either the docs edit is in this PR, or the PR says why none is needed.
+Anchor: the rendered `.github/PULL_REQUEST_TEMPLATE.md`.
 
-## Never put a closing keyword beside an issue number you do not mean to close
+## Close an issue only on purpose, and only on claims you checked
 
-A closing keyword closes the issue at merge whatever words sit in front of it, because the negation is never parsed.
-Write "does not address" with no keyword when the issue should stay open.
-Check the issue's state after merging any PR that mentions an issue you meant to keep.
-Anchor: none (because the platform parses the body at merge time and no pre-merge check reads it).
-Receipts: `docs/handbook/github.md#never-put-a-closing-keyword-beside-an-issue-number-you-do-not-mean-to-close`
+A closed issue reads as done to every later reader, so an accidental close or a closing comment the repo does not bear out hides open work.
+Never put a closing keyword beside an issue number you mean to keep open: the platform closes it at merge whatever words sit in front, since negation is never parsed. Write "does not address" instead, and check the issue's state after merging any PR that mentions one.
+In a repo that tracks work in Linear, put the Linear ID in the PR title, with a closing word only when the PR finishes the issue and `Part of` plus the ID otherwise; a phased PR carries no closing word.
+Before closing by hand, check each claim in the closing comment against the repo: the doc that records it, the commit that shipped it.
+Cut an issue list by finishing work, narrowing scope with a stated reason, or merging duplicates, never by closing to lower the count; a defect against the repo's own rules stays open.
+Anchor: none (because the platform parses the body at merge time, and no check can tell whether a closing comment's claims are true).
 
 ## Ship phased work as commits on one PR
 
-Ship a multi-phase change as commits on one PR when there is one reviewer, because a PR per step buys review nobody is performing.
-After merging a stack's parent, confirm each child re-targeted its base, and fix forward from the leaf when a merge landed on a feature branch instead.
-Anchor: none (because PR granularity is a judgment call, and the base-retarget confirmation is a look at the open PR list).
-Receipts: `docs/handbook/github.md#ship-phased-work-as-commits-on-one-pr`
+Ship a multi-phase change as commits on one PR with one reviewer, since a PR per step buys review nobody performs.
+After merging a stack's parent, confirm each child re-targeted its base, and fix forward from the leaf if a merge landed on a feature branch instead.
+Anchor: none (because PR granularity is a judgment call; base-retarget confirmation is a look at the open PR list). A fan-out command such as /batch opens a PR per unit, each from its own worktree, so keep it for mechanical changes and say which shape phased work takes before launching one or a background session.
 
 ## Stage explicit paths, never everything at once
 
-Stage by path, because staging everything sweeps in untracked local-only files that were never meant to leave the machine.
-Anchor: the `pre-commit` template refuses a staged secret, which is the backstop for a wide add and not a licence to make one. A permission rule broad enough to allow staging allows the sweep-everything form too, so the approval prompt is no filter on what one add pulls in.
-Receipts: `docs/handbook/github.md#stage-explicit-paths-never-everything-at-once`
+Stage by path, since staging everything sweeps in untracked local-only files never meant to leave the machine.
+Anchor: the `pre-commit` template refuses a staged secret, and auto mode's classifier blocks a secret-bearing commit by default; both backstop a wide add without licensing one, and neither catches a local-only file that holds no secret. A deny or ask rule on the sweep forms stops the invocation Claude usually writes in every mode, though the harness documents text-matched rules as no boundary; a staging-broad permission rule allows sweep-everything too, so the prompt filters nothing.
 
-## Classify a merged branch by its PR state, not by merge detection
+## Classify a merged branch by its PR state, and never delete it from its own worktree
 
-Ask the platform whether the branch's PR merged, because merge-detection flags lie under squash merging and a refusal to delete is not evidence that deleting is unsafe.
-Cross-check a branch's unique commits by their squash-title references on the protected branch.
-Read a closed-but-unmerged PR's closing comment before calling the branch dead or salvageable. When a merge looks like it failed locally, verify the PR state before retrying, because it may already have landed remotely.
-Anchor: `scripts/house/cleanup-worktree.sh`, which classifies from PR state through the platform CLI before it deletes anything. The harness's own worktree sweep reads local state only and never asks the platform, so it can neither confirm nor refute a squash merge.
-Receipts: `docs/handbook/github.md#classify-a-merged-branch-by-its-pr-state-not-by-merge-detection`
-
-## Never delete the branch from the worktree being merged
-
-Do not pass a delete-branch flag from the checkout that has the branch open, because the branch is pinned there and the flag fails noisily.
-Remove the worktree first, then the local branch, then the remote branch through the API.
-Anchor: `scripts/house/cleanup-worktree.sh`, run from the main checkout after the PR merges. The harness clears a clean worktree and its branch only as the session exits, so a deletion ordered before that is still yours to sequence.
-Receipts: `docs/handbook/github.md#never-delete-the-branch-from-the-worktree-being-merged`
+Ask the platform whether the branch's PR merged: merge-detection flags lie under squash merging, and refusal to delete isn't evidence deleting is unsafe.
+Cross-check a branch's unique commits by squash-title references on the protected branch.
+Read a closed-but-unmerged PR's closing comment before calling the branch dead or salvageable. When a merge looks failed locally, verify the PR state before retrying, since it may have landed.
+Expect an agent-side remote-branch delete to be refused, by auto mode's classifier and, in a cloud session, always by the GitHub proxy, a bulk one above all; hand the user the exact command instead of retrying it another way, and treat automatic head-branch deletion (the settings rule above) as what stops merged branches accumulating in the first place.
+When merging, don't pass a delete-branch flag from the checkout with the branch open, since it's pinned there and the flag fails noisily.
+Remove the worktree first, then the local branch, then the remote through the API.
+Anchor: `scripts/house/cleanup-worktree.sh`, run from the main checkout after the PR merges, classifies from PR state through the platform CLI before deleting anything, prints the manual command when the remote delete fails, and reports when head-branch deletion is off.
 
 ## Keep credentials out of the repo, the commit, and the chat
 
-Keep env files, account ids, and API keys out of the repo, and set every secret through the platform's secret command rather than a config file.
-Load a vendor key from an env-file flag at run time, never from a committed file.
-Run a credentialed diagnostic as a workflow so the token stays with the runner and never enters an agent session.
-Anchor: push protection at the remote, backstopped by the `pre-commit` template's staged-secret refusal; the remote is the guard, the hook is the backstop. Credential files stay readable to a session, and a subprocess inherits the session environment, unless a credential setting or deny-read rule says otherwise, so nothing local keeps a key out of the chat for you.
-Receipts: `docs/handbook/github.md#keep-credentials-out-of-the-repo-the-commit-and-the-chat`
+Keep env files, account ids, and API keys out of the repo, and set every secret through the platform's secret command, not a config file.
+Load a vendor key from an env-file flag at run time, never a committed file.
+Run a credentialed diagnostic as a workflow step with no agent in it, so the token stays with the runner and never enters an agent session; in a cloud session, hold a token as a network secret where the proxy can attach it, since anyone using the environment can read its variables.
+Anchor: push protection at the remote, backstopped by the `pre-commit` template's staged-secret refusal; remote is the guard, hook the backstop. By default a session can read credential files and its subprocesses inherit its environment; Read deny rules (which a script opening the file still passes), the sandbox's credential deny or mask, and the subprocess scrub variable narrow that, and none is on until configured. Keep the denies even where the sandbox is on.
 
 ## Scan the built output after scrubbing the build, and plant a canary to prove the scanner fires
 
-Scrub the build environment and hide the secrets file from disk during the build, because an adapter can read that file directly and walk around the environment.
-Scan the built output anyway, and fail the build on an embedded credential or embedded personal data.
-Write obviously fake credentials before the build in CI and scan after it, so a scrub regression fails the PR instead of shipping. A scanner that has never fired is not evidence of a clean build.
-Anchor: `scripts/house/scan-dist-secrets.mjs --self-test` as a CI step after the build, with the canary written before it and removed after. A build run from a session inherits that session's environment unless it is scrubbed, so the same scrub before scan applies off CI.
-Receipts: `docs/handbook/github.md#scan-the-built-output-after-scrubbing-the-build-and-plant-a-canary-to-prove-the-scanner-fires`
+Scrub the build environment and hide the secrets file from disk during the build, since an adapter can read that file directly and bypass it.
+Scan the built output anyway, and fail the build on an embedded credential or personal data.
+Write obviously fake credentials before the CI build and scan after, so a scrub regression fails the PR instead of shipping. An unfired scanner is not evidence of a clean build.
+Anchor: `scripts/house/scan-dist-secrets.mjs --self-test` as a CI step after the build, canary written before and removed after. A session-run build inherits that environment unless scrubbed, which the sandbox's credential deny or mask does for the commands it wraps once enabled, so the same applies off CI.
 
 ## Give a restricted key exactly one writable scope
 
-Give a key one writable scope and read-only access everywhere else, so a leak has a blast radius you can state in one sentence.
-Read the scopes off the vendor dashboard on the day you issue the key, and cross-check them with a live probe of every resource, because the dashboard label and the key's real reach can disagree.
+Give a key one writable scope and read-only access elsewhere, so a leak has a blast radius statable in one sentence.
+Read the scopes off the vendor dashboard the day you issue the key, and cross-check with a live probe of every resource, since the dashboard label and real reach can disagree.
 Anchor: a probe test that calls every resource the key can reach and asserts each write outside the one scope fails.
-Receipts: `docs/handbook/github.md#give-a-restricted-key-exactly-one-writable-scope`
-
-## Never log a vendor object
-
-Log ids, amounts, and outcomes, never a customer, charge, or row object, because observability is how personal data leaves a database sideways.
-Keep the same data out of error messages and URLs.
-Anchor: a unit test asserting the logger receives named scalar fields and never a vendor object.
-Receipts: `docs/handbook/github.md#never-log-a-vendor-object`
 
 ## Treat a preview URL as production for exposure
 
-A preview URL outside the auth policy leaks exactly what production would leak.
-Cover every route with the policy and allow no bypasses; adding one is a decision to write down, not a route to add.
-Verify by hand with an unauthenticated request to each route after any change to auth or routing.
-Anchor: the deploy script's post-deploy step that sends an unauthenticated request to every route on the production and preview hosts.
-Receipts: `docs/handbook/github.md#treat-a-preview-url-as-production-for-exposure`
+A preview URL outside the auth policy leaks what production would, so cover every route with the policy, write down any bypass as a decision, and send an unauthenticated request to each route after any auth or routing change.
+Anchor: the deploy script's post-deploy step, sending an unauthenticated request to every route on production and preview hosts.
 
 ## Label a non-secret as a non-secret
 
-Say beside a deliberately public value that it is public and why, so nobody redacts it by reflex or reads the redaction as proof it was sensitive.
+Say beside a deliberately public value that it is public and why, so nobody redacts it by reflex or reads the redaction as proof of sensitivity.
 Anchor: `.env.example`, where each public value carries the reason it is safe to commit.
-Receipts: `docs/handbook/github.md#label-a-non-secret-as-a-non-secret`
+
+## Ship the community files the platform looks for, and keep issue intake as forms
+
+Ship a code of conduct, a security policy naming a private reporting route and a response time, and a contributing guide: the platform's community-profile check reads a missing one as a gap.
+Take issue intake through YAML forms with blank issues disabled, so a report starts structured, not free-text.
+Anchor: `node .house/check.mjs --only=workflows` warns when no security policy sits at the root, in `.github/`, or in `docs/`; confirm the rest of the community profile at adoption, like confirming push protection.
+
+## Enforce the branch policy where git resolves the ref, and let the text scan catch only the ways to disable it
+
+Enforce a protected-branch policy inside `.githooks/pre-commit` and `.githooks/pre-push`, where git has already resolved the real repository, HEAD, and ref, not by reading a command's text.
+Arm the floor with `core.hooksPath`, set by `house render --apply` and every session start: a hook `.git/config` never points at never runs.
+Read the policy from `HEAD:house.json`, never the working tree, so a flipped `branchPolicy` counts only once landed.
+Keep the PreToolUse hook's job to verifying the floor is intact (every vendored hook byte-identical to the plugin's copy, `core.hooksPath` pointing at it) and refusing its short disable/bypass list (`--no-verify`, `core.hooksPath` or `include.path` in any form, `GIT_CONFIG_*`, `git replace`, `send-pack`, a `GIT_DIR`-named repo), never inferring a branch or tree from text, since the harness documents text-matched rules as no boundary, lets auto mode push to the default branch by default, and loads no project hooks in a bare or safe-mode session while git still runs its own.
+Read `house doctor` for whether the floor is armed here, or `node .house/check.mjs --floor-status` in a session where the plugin is not enabled and `house` is not on PATH (a cloud session, say), since `core.hooksPath` is machine-local state a repo-only checker cannot see.
+Anchor: `.githooks/pre-commit` and `.githooks/pre-push` (vendored here, kept executable by render and arming) are the floor. `plugins/house/hooks/no-direct-master.sh` treats a tampered or unarmed floor as unarmed and refuses any unreadable git verb. In a single-repo cloud session the floor is armed by the `SessionStart` entry render writes into the committed `.claude/settings.json` (`cloudArming: false` removes it); in an Anthropic-hosted cloud environment a project thread or a multi-repo session applies no repo hooks, so there the remote branch rule above is the only guard unless the claude.ai account added the plugin.
 
 ## Don't
 
-Don't gate a PR on a check that needs a live credential.
-Don't leave a gap in the gate unnamed, and don't leave a workflow on default write permissions.
-Don't pin an action to a tag, and don't interpolate event data straight into a `run:` block.
-Don't check out untrusted code in a privileged workflow trigger.
-Don't delete a cron you are only pausing, and don't turn a scheduled audit red over something that is not a broken build.
-Don't write a closing keyword next to an issue number you mean to leave open.
-Don't open a PR per phase when one reviewer is reviewing the whole thing.
-Don't stage everything at once.
-Don't trust a merge-detection flag under squash merging.
-Don't pass a delete-branch flag from the worktree holding the branch.
-Don't commit an env file, an account id, or an API key, and don't paste one into a session.
-Don't trust a secret scrub you have never watched fail.
-Don't give one key write access to a second scope.
-Don't log a vendor object, in a log line, an error message, or a URL.
-Don't leave a preview URL outside the auth policy.
-Don't redact a value that is deliberately public.
-Anchor: each prohibition above is the negative of a rule in this file; that rule names the enforcement.
+Don't leave a gate gap unnamed, or a workflow on default write permissions.
+Anchor: each prohibition inherits its rule's enforcement.
