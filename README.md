@@ -44,10 +44,10 @@ all.
 
 ## Coverage and freshness
 
-102 meetings, from 2023-08-08 through 2026-09-01. Within that window: 2,688
-agenda items, 904 motions, 6,206 vote rows, 230 item identifiers, 11 members,
-12 seats and 1,242 provenance records. Of the 6,206 vote rows, 4,743 carry a
-published vote value and 1,463 do not.
+142 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,327
+agenda items, 1,513 motions, 10,434 vote rows, 1,108 item identifiers, 14
+members, 16 seats and 2,349 provenance records. Of the 10,434 vote rows, 9,519
+carry a published vote value and 915 do not. Counts are as of 2026-12-23.
 
 The maintainer republishes after each meeting cycle. To see when your copy was
 last written and what landed in it, read `meetings.publish_runs`, which has one
@@ -65,8 +65,8 @@ Three city sources, all of them documents the city published itself.
   is where meetings, agenda items, motions and the list of who was recorded on
   each vote come from.
 - PrimeGov: the city's current agenda system. Meeting clock times, agenda
-  packets, and the ACTION Minutes for 2023 and 2024.
-- Laserfiche: the City Clerk's repository of approved minutes for 2025 onward.
+  packets, and the ACTION Minutes for October 2022 through 2024.
+- Laserfiche: the City Clerk's repository of approved minutes, 2022 onward.
 
 Every document fetched is archived and recorded in `meetings.artifacts` with its
 source URL and a sha256 of the bytes, so any row in this dataset can be traced
@@ -76,15 +76,15 @@ to the exact file it was read from.
 
 Granicus publishes who was on each vote panel and leaves the aye/no column
 blank. Where a vote value exists, it was recovered from one of three records,
-and `vote_value_source` says which. The three windows abut and never overlap, so
-no meeting draws on two of them.
+and `vote_value_source` says which. The windows overlap, so one meeting can draw
+on more than one record, but each value names the single record it came from.
 
 | Source | Window | What it is |
 | --- | --- | --- |
-| `action_minutes` | 2023 and 2024 | PrimeGov ACTION Minutes, which describe themselves as provisional on their own first page |
-| `approved_minutes` | 2025 and 2026 | Minutes ratified by the City Clerk and Mayor, from Laserfiche |
-| `transcript` | 2026-07-14 onward | The City Clerk's spoken announcement of the result, on meetings that have been transcribed |
-| none | all windows | The member was recorded on the panel and no source published a value |
+| `action_minutes` | 2022-10-11 to 2024-11-19 | PrimeGov ACTION Minutes, which describe themselves as provisional on their own first page |
+| `approved_minutes` | 2022-06-14 onward | Minutes ratified by the City Clerk and Mayor, from Laserfiche |
+| `transcript` | 2024-03-12 onward | The City Clerk's spoken announcement of the result, on meetings that have been transcribed |
+| none | all windows | The member was recorded and no value could be published. `motions.vote_gap_reason` gives the reason where one is recorded |
 
 Recovery refuses more than it accepts. A value is written only when the
 announced or minuted outcome matches the clerk's own index, every name resolves,
@@ -235,12 +235,12 @@ from the clerk's spoken announcement and reconciled against the written record
 before being written down. They are all usable and they are not equally settled,
 so carry the column through into anything you publish.
 
-**A raw motion count is misleading.** Roughly 40 percent of motions are
+**A raw motion count is misleading.** Roughly a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally mostly counts adjournments. Filter on
-`motion_class`, and say which filter you used. A further 68 motions have no verb
-the parser recognized, because the clerk typed the staff recommendation where
-the verb goes; those are NULL rather than guessed at, and they need their own
+`motion_class`, and say which filter you used. A further 115 motions have no verb
+the parser recognized, mostly because the clerk typed the staff recommendation
+where the verb goes; those are NULL rather than guessed at, and they need their own
 decision in your denominator.
 
 **`panel_status` says whether the member list is whole.** Granicus's vote-panel
@@ -261,30 +261,29 @@ clerk wrote that night.
 
 ## Known gaps
 
-Eight meetings between July 2024 and April 2025 have a meeting row and no
-decision record: 2024-07-02, 2024-07-30, 2024-12-03, 2024-12-18, 2025-01-07,
-2025-02-18, 2025-03-11 and 2025-04-01. For those dates the clerk's index
-endpoint returns a caption stream rather than an agenda, so there is nothing to
-parse. This is a source problem and refetching does not fix it. Two further
-meetings have an agenda and no motions.
+For ten meetings the clerk's index endpoint returns a caption stream rather than
+an agenda. This is a source problem and refetching does not fix it. Four of them
+(2022-07-26, 2023-04-25, 2024-07-02 and 2024-07-30) take their motions and votes
+from the approved minutes instead, marked `record_source = 'approved_minutes'`.
+The other six have no motions: 2024-12-03, 2024-12-18, 2025-01-07, 2025-02-18,
+2025-03-11 and 2025-04-01. Two further meetings, 2024-12-05 and 2025-12-08, have
+an agenda and no motions.
 
 Vote values lag the meeting. Minutes are ratified weeks later, so recent
 meetings arrive with `vote_value` blank and fill in on a later publish.
 
-Nineteen motions across the window have a partial or absent vote panel because
-of the Granicus recusal crash described under "How to read the votes
-correctly"; `motions.panel_status` marks each. Of the seven newest, three carry
-the Clerk's announced values, recusal included; four wait for the minutes.
+43 motions have a partial vote panel because of the Granicus recusal crash
+described under "How to read the votes correctly", and 67 have none, most of them
+written from the minutes; `motions.panel_status` marks each. Three of the 43
+still have a blank value.
 
-Ten meeting rows, the eight caption-stream dates among them, are `regular`
-with no agenda items and a zero-length recording: Granicus placeholders, kept
-because the clerk's archive lists them.
+On six motions the approved minutes disagree with another record of the vote, or
+do not add up. `motions.record_conflict_note` says what each record states.
 
 Coverage is the City Council only. Commissions and committees are planned, and
 the `bodies` table and the `body_slug` column on `meetings` are already in place
 for them, which is why a single-row lookup table is there. Where two council
-recordings share a date and a meeting kind, only one is ingested today, which
-affects three dates in the window.
+recordings share a date and a meeting kind, only one is ingested today.
 
 ## License
 

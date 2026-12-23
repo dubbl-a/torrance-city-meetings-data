@@ -10,7 +10,7 @@
 -- council seats is normal rather than an error. To find out who was recorded on
 -- a particular decision, use meetings.votes, which is per member. A count the
 -- parser could not read is stored as null, because "not stated" and "nobody"
--- are different facts. 91 of the 102 meetings carry at least one roll call.
+-- are different facts. 128 of the 142 meetings carry at least one roll call.
 
 SELECT m.meeting_date,
        m.meeting_kind,

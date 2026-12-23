@@ -176,9 +176,19 @@ CREATE TABLE IF NOT EXISTS meetings.artifacts (
   -- the artifact, and the row is still re-pullable from source_url.
   pruned_at     timestamptz,
   -- Soft: the supersession chain points inside this same table.
-  superseded_by bigint
+  superseded_by bigint,
+  -- Soft, same reason: the derivation chain also points inside this table
+  -- (an ASR envelope's audio_flac_*, an audio_flac_*'s video_mp4), so a real
+  -- FK would order a prune against itself the way superseded_by would.
+  derived_from_artifact_id bigint,
+  -- The tool and version that made a machine-produced artifact (#695), NULL
+  -- for a fetched document and also NULL on video_mp4 / audio_flac_*, which
+  -- are extracted rather than interpreted.
+  produced_by   text
 );
 ALTER TABLE meetings.artifacts ADD COLUMN IF NOT EXISTS pruned_at timestamptz;
+ALTER TABLE meetings.artifacts ADD COLUMN IF NOT EXISTS derived_from_artifact_id bigint;
+ALTER TABLE meetings.artifacts ADD COLUMN IF NOT EXISTS produced_by text;
 CREATE INDEX IF NOT EXISTS artifacts_meeting_idx
   ON meetings.artifacts (meeting_id);
 CREATE INDEX IF NOT EXISTS artifacts_current_idx
@@ -203,6 +213,84 @@ CREATE INDEX IF NOT EXISTS votes_source_artifact_idx
   ON meetings.votes (source_artifact_id) WHERE source_artifact_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS motions_panel_artifact_idx
   ON meetings.motions (panel_artifact_id) WHERE panel_artifact_id IS NOT NULL;
+
+-- ── Which document a row was read from (laptop migration 160) ─────────────
+-- For 8 meetings between 2024-07 and 2025-04 Granicus served a caption stream
+-- instead of the agenda index, and for two of them the City Clerk's ratified
+-- minutes carry the decision record instead. Those rows have no Granicus meta
+-- id and never will, so the column is nullable here too and record_source says
+-- which document the row came from. It is the same distinction
+-- votes.vote_value_source makes one grain down, and without it a reader cannot
+-- tell a clerk-indexed motion from one reconstructed out of the minutes: the
+-- minutes-sourced one carries no video offset and no vote panel, so a count or
+-- a deep link built off the index alone will miss it.
+ALTER TABLE meetings.agenda_items ALTER COLUMN granicus_meta_id DROP NOT NULL;
+ALTER TABLE meetings.motions ALTER COLUMN granicus_meta_id DROP NOT NULL;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS record_source text NOT NULL DEFAULT 'granicus';
+ALTER TABLE meetings.motions ADD COLUMN IF NOT EXISTS record_source text NOT NULL DEFAULT 'granicus';
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS source_artifact_id bigint REFERENCES meetings.artifacts(artifact_id) ON DELETE NO ACTION;
+
+-- ── What the agenda PDF prints beside each item (laptop migration 163) ────
+-- The Granicus index carries a one-line title and indexes the contested
+-- minority of council business: 706 consent-calendar children exist as rows
+-- because the archived agendas were parsed, against the 106 the index
+-- published. Everything below is the CLERK'S OWN STRING with whatever parsed
+-- beside it, never an inference: expenditure_text holds the clause verbatim
+-- and expenditure_amount_cents holds a figure only where one parsed, so
+-- "Expenditure: None." publishes as text with a NULL amount rather than as a
+-- zero. agenda_artifact_id is the document every one of these was read from,
+-- and it is separate from source_artifact_id because it does not move when a
+-- row later merges onto the Granicus index.
+--
+-- counterparty_name publishes because the clerk printed it. NO VENDOR-TO-DONOR
+-- EDGE IS EVER WRITTEN FROM IT, here or downstream; that is a separate
+-- decision nobody has taken.
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS agenda_artifact_id bigint REFERENCES meetings.artifacts(artifact_id) ON DELETE NO ACTION;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS agenda_page smallint;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS expenditure_text text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS expenditure_amount_cents bigint;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS expenditure_is_not_to_exceed boolean;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS funding_source_text text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS recommending_office_text text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS initiated_by_text text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS appeal_action text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS ceqa_determination_text text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS ceqa_guideline_section text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS solicitation_id text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS is_sole_source boolean;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS counterparty_name text;
+ALTER TABLE meetings.agenda_items ADD COLUMN IF NOT EXISTS counterparty_city_state text;
+CREATE INDEX IF NOT EXISTS agenda_items_agenda_artifact_idx
+  ON meetings.agenda_items (agenda_artifact_id) WHERE agenda_artifact_id IS NOT NULL;
+
+-- Which document's text an identifier was read out of, which is not always the
+-- same as the item row's own record_source: an APN found in the agenda PDF's
+-- body for an item the index also carries is 'agenda_pdf' on a 'granicus' row.
+-- The unique key deliberately excludes it, so an exact-identifier lookup
+-- cannot return the same item twice.
+ALTER TABLE meetings.item_identifiers ADD COLUMN IF NOT EXISTS record_source text NOT NULL DEFAULT 'granicus';
+
+-- ── Why a motion has no per-member value (laptop migration 162) ───────────
+-- A blank vote_value looks identical whatever caused it, and until now the
+-- decision that produced it -- a parser reading the page and declining to
+-- reconcile -- was printed to a terminal and kept nowhere. vote_gap_reason is
+-- one of nine codes (city-meetings/lib/vote-gap.mjs) saying which, with the
+-- refusing script's own line verbatim beside it and the archived document it
+-- read. It is a statement about OUR record, never about the council, and it is
+-- cleared the moment any value lands on the motion.
+--
+-- record_conflict_* is the opposite lifetime: it is permanent, and it says two
+-- clerk-authored records contradicted each other on this motion and how the
+-- tie fell. It never implies the outcome column changed. No FK on the array:
+-- Postgres has none for array elements, and the laptop's
+-- record_conflict_citations_resolve is the check that every id resolves.
+ALTER TABLE meetings.motions ADD COLUMN IF NOT EXISTS vote_gap_reason text;
+ALTER TABLE meetings.motions ADD COLUMN IF NOT EXISTS vote_gap_detail text;
+ALTER TABLE meetings.motions ADD COLUMN IF NOT EXISTS vote_gap_source_artifact_id bigint REFERENCES meetings.artifacts(artifact_id) ON DELETE NO ACTION;
+ALTER TABLE meetings.motions ADD COLUMN IF NOT EXISTS record_conflict_note text;
+ALTER TABLE meetings.motions ADD COLUMN IF NOT EXISTS record_conflict_artifact_ids bigint[];
+CREATE INDEX IF NOT EXISTS motions_vote_gap_idx
+  ON meetings.motions (vote_gap_reason) WHERE vote_gap_reason IS NOT NULL;
 
 -- ── publish_runs: the ledger ──────────────────────────────────────────────
 -- One row per applied run, written inside the publish transaction so a
@@ -238,13 +326,17 @@ SELECT b.body_slug,
        mo.motion_text,
        mo.motion_class,
        mo.outcome,
+       mo.record_source,
        v.member_name,
        mem.canonical_name,
        v.vote_value,
        v.vote_value_source,
        v.person_id,
        v.source_artifact_id,
-       mo.panel_status
+       mo.panel_status,
+       -- Beside a NULL vote_value, the reason there is one. A reader asking
+       -- "why is this blank" otherwise has to come back to the laptop.
+       mo.vote_gap_reason
   FROM meetings.votes v
   LEFT JOIN meetings.motions      mo  ON mo.motion_id = v.motion_id
   LEFT JOIN meetings.agenda_items ai  ON ai.agenda_item_id = mo.agenda_item_id
@@ -258,6 +350,13 @@ SELECT b.body_slug,
 -- the motion was parsed from. Every join is LEFT, so a NULL source_url beside
 -- a NULL vote_value is the expected shape and a NULL beside a value would be
 -- a bug the laptop CHECK constraint refuses to publish.
+--
+-- df1/df2 walk source_artifact_id's OWN derivation two hops (#695): an ASR
+-- envelope's audio_flac_*, then that FLAC's video_mp4. source_video_url is
+-- therefore NULL whenever the cited source is a minutes PDF or a Granicus
+-- panel, which has no derived_from_artifact_id to walk -- by construction,
+-- never by a direct join to meetings.video_url, which would name the
+-- meeting's video regardless of what the value was actually read from.
 CREATE VIEW meetings.v_vote_sources AS
 SELECT v.vote_id,
        v.motion_id,
@@ -267,6 +366,10 @@ SELECT v.vote_id,
        v.vote_value,
        v.vote_value_source,
        mo.panel_status,
+       -- Which document the MOTION came from, beside which document the VALUE
+       -- came from. Without it a reader cannot tell a clerk-indexed motion from
+       -- one reconstructed out of the minutes.
+       mo.record_source,
        src.artifact_id   AS source_artifact_id,
        src.artifact_kind AS source_kind,
        src.source_url    AS source_url,
@@ -278,14 +381,25 @@ SELECT v.vote_id,
        pan.http_status   AS panel_http_status,
        idx.artifact_id   AS structure_artifact_id,
        idx.source_url    AS structure_url,
-       idx.sha256        AS structure_sha256
+       idx.sha256        AS structure_sha256,
+       df2.source_url    AS source_video_url,
+       -- The provenance of an ABSENCE, which is the other half of this view's
+       -- question. Where the value is NULL, these say which document was read,
+       -- what it said, and where to go and read it.
+       mo.vote_gap_reason,
+       mo.vote_gap_detail,
+       gap.source_url    AS gap_document_url,
+       mo.record_conflict_note
   FROM meetings.votes v
   LEFT JOIN meetings.motions      mo  ON mo.motion_id = v.motion_id
   LEFT JOIN meetings.agenda_items ai  ON ai.agenda_item_id = mo.agenda_item_id
   LEFT JOIN meetings.meetings     m   ON m.meeting_id = mo.meeting_id
   LEFT JOIN meetings.artifacts    src ON src.artifact_id = v.source_artifact_id
   LEFT JOIN meetings.artifacts    pan ON pan.artifact_id = mo.panel_artifact_id
-  LEFT JOIN meetings.artifacts    idx ON idx.artifact_id = mo.structure_artifact_id;
+  LEFT JOIN meetings.artifacts    idx ON idx.artifact_id = mo.structure_artifact_id
+  LEFT JOIN meetings.artifacts    df1 ON df1.artifact_id = src.derived_from_artifact_id
+  LEFT JOIN meetings.artifacts    df2 ON df2.artifact_id = df1.derived_from_artifact_id
+  LEFT JOIN meetings.artifacts    gap ON gap.artifact_id = mo.vote_gap_source_artifact_id;
 
 -- ── Reader role ───────────────────────────────────────────────────────────
 -- A login role with SELECT on this schema and nothing anywhere else. Its
