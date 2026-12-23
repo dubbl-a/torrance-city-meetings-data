@@ -34,11 +34,11 @@ published one, and a refusal leaves the field NULL rather than guessing.
 
 These are the two ways to get a confidently wrong number out of this dataset.
 
-**A raw motion count is misleading.** Around 40 percent of motions are
+**A raw motion count is misleading.** Around a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally is mostly adjournments. Filter on `motion_class`
-and state the denominator you used. 68 motions carry no `motion_verb` at all,
-because the clerk typed the staff recommendation where the verb belongs;
+and state the denominator you used. 115 motions carry no `motion_verb` at all,
+mostly because the clerk typed the staff recommendation where the verb belongs;
 inferring "approve" for those would put words in the council's mouth, so they
 stay NULL and need their own decision in your denominator.
 
@@ -70,7 +70,7 @@ The registry every other table scopes to. One row today.
 | `meeting_date`, `started_at` | Date from Granicus. Clock time comes only from PrimeGov, so `started_at` is nullable and is not part of the natural key. |
 | `duration_seconds` | Length of the recording where one exists, otherwise the last index timestamp, which is the adjournment motion and stops short of the recording's end. |
 | `closed_session_spans` | Ranges in video seconds where the council was in closed session. Between a third and two thirds of a Torrance recording. |
-| `roll_calls` | The clerk's attendance statements, as `[{timeSeconds, present, absent, excused}]`. **Counts, never names**, and they include staff called alongside the members, so a present figure above the seven seats is normal. A count the parser could not read is null rather than 0, because "not stated" and "nobody" are different facts. 91 of 102 meetings carry at least one. |
+| `roll_calls` | The clerk's attendance statements, as `[{timeSeconds, present, absent, excused}]`. **Counts, never names**, and they include staff called alongside the members, so a present figure above the seven seats is normal. A count the parser could not read is null rather than 0, because "not stated" and "nobody" are different facts. 128 of 142 meetings carry at least one. |
 | `granicus_clip_id`, `primegov_meeting_id`, `video_url` | Vendor identifiers and the public video link. |
 
 ## `meetings.agenda_items`
@@ -87,6 +87,10 @@ Items form nested chapters rather than a flat list.
 | `depth`, `parent_item_id` | The chapter nesting. Depth 0 is a plain numbered item, 1 a lettered child or an unnumbered entry. |
 | `video_offset_seconds`, `end_offset_seconds` | Where the item starts and ends in the recording. An item ends at the next item of the same or shallower depth, not simply at the next row, so an item with children is not one second long. |
 | `is_closed_session` | Taken from the clerk's own section label, never from how long the chapter ran. Every duration-based test mislabelled something real. |
+| `record_source`, `source_artifact_id` | Which document the row came from: `granicus` (the clerk's index), `agenda_pdf` (the printed agenda) or `approved_minutes`, and the archived copy where one is cited. |
+| `agenda_artifact_id`, `agenda_page` | The printed agenda, and the page, that the fields in the next row were read from. |
+| `expenditure_text`, `funding_source_text`, `recommending_office_text`, `initiated_by_text`, `appeal_action`, `ceqa_determination_text`, `ceqa_guideline_section`, `solicitation_id`, `is_sole_source`, `counterparty_name`, `counterparty_city_state` | What the agenda prints beside the item. Filled only where it prints one. |
+| `expenditure_amount_cents`, `expenditure_is_not_to_exceed` | The figure parsed from `expenditure_text`. NULL where no figure parsed, never a zero standing in for one. |
 | `issue_grouping_slug` | Present in the schema, unpopulated here. |
 
 ## `meetings.item_identifiers`
@@ -101,6 +105,7 @@ Ordinance 3956 for a search for Ordinance 3955.
 | `id_type` | ordinance, resolution, case, apn or address. |
 | `canonical_value` | The normalized form to match on. |
 | `display_value` | How the clerk wrote it in the title. |
+| `record_source` | Which document's text it was read from, which can differ from the item's own. |
 
 Only a minority of agenda items carry an identifier at all. Most of the record
 is reachable only through the words in the title.
@@ -113,12 +118,15 @@ is reachable only through the words in the title.
 | `meeting_id`, `agenda_item_id` | The meeting, and the item if the clerk filed the motion under one. `agenda_item_id` is nullable and NULL is a real state. |
 | `motion_text`, `moved_by`, `seconded_by` | Verbatim clerk strings. These are the evidence. |
 | `moved_by_person_id`, `seconded_by_person_id` | The resolved people. Derived, and rebuilt on each publish. |
-| `motion_verb` | The verb matched against a known list, longest first. NULL on 68 motions where the clerk typed the recommendation where the verb goes. |
+| `motion_verb` | The verb matched against a known list, longest first. NULL on 115 motions, mostly where the clerk typed the recommendation where the verb goes. |
 | `motion_class` | procedural or substantive, derived from the verb. USABLE, not certified: it is an editorial grouping, and it is the filter a published count needs. |
 | `outcome` | approved or declined, as the clerk recorded it. |
 | `structure_artifact_id` | The archived Granicus index (`artifact_kind = structure_json`) this motion was parsed from. A real foreign key into `artifacts`. |
+| `record_source` | `granicus`, or `approved_minutes` for a motion written from the minutes because the index lacks it. The second kind has no video offset and no vote panel. |
 | `panel_artifact_id` | The archived MetaViewer vote panel this motion's vote rows came from. NULL when no panel was served. |
 | `panel_status` | `complete`: Granicus served the whole panel. `partial`: the panel came from an HTTP 500 body that stopped rendering at a recusal or abstention row, so the panel lacks that member's row and the cited artifact's `http_status` is 500; on a transcribed meeting the Clerk's announcement can supply the missing row (`votes.vote_value_source = 'transcript'`). `none`: no panel was served; any vote rows on this motion were named by the minutes. |
+| `vote_gap_reason`, `vote_gap_detail`, `vote_gap_source_artifact_id` | Why a value on this motion is blank, where a reason is recorded, the refusing check's own line, and the document it read. A statement about this dataset, not about the council. Cleared when a value lands. |
+| `record_conflict_note`, `record_conflict_artifact_ids` | Set where the approved minutes disagree with another record of this vote, or do not add up: what each record states, and which documents they are. |
 
 ## `meetings.votes`
 
@@ -167,6 +175,7 @@ traced to the bytes it was read from.
 | `source_url`, `sha256`, `byte_size`, `content_type`, `http_status` | Where it came from and exactly what came back. The URL is part of the identity alongside the hash, because two URLs can return identical bytes. |
 | `fetched_at` | When. |
 | `superseded_by` | Points at the artifact that replaced this one. A source that changed between fetches becomes a new row with the old one marked, rather than a silent overwrite. |
+| `derived_from_artifact_id`, `produced_by` | For a file made from another one: the artifact it was made from, and the tool that made it. |
 
 A `vote_panel_<id>` row with `http_status` 500 is not a failed fetch: it is the
 partial panel Granicus returns when its renderer crashes on a recusal row, and
@@ -196,7 +205,8 @@ Joins a vote to its motion, agenda item, meeting and body, plus the member the
 vote resolves to, and every join is LEFT. A motion filed under no agenda item
 and a vote whose label has not resolved to a person are both real states, and
 an inner join would silently drop exactly the rows a reader is most likely
-checking on. Carries `source_artifact_id` and `panel_status` through.
+checking on. Carries `source_artifact_id`, `panel_status`, `record_source` and
+`vote_gap_reason` through.
 
 ## `meetings.v_vote_sources`
 
@@ -208,6 +218,8 @@ One row per vote row, beside the three documents behind it, each as
 | `source_*` | What the value was read from: the minutes PDF or the ASR envelope. NULL beside a NULL `vote_value`, never beside a value. |
 | `panel_*` | The MetaViewer vote panel the member list came from. `panel_http_status` is 500 for a partial panel. |
 | `structure_*` | The Granicus index the motion was parsed from. |
+| `source_video_url` | The recording behind a `transcript` value. NULL for a value read from minutes. |
+| `vote_gap_*`, `gap_document_url`, `record_conflict_note` | Beside a NULL value, why it is blank and the document that was read; and any conflict note on the motion. |
 
 Every join is LEFT, for the same reason as above.
 

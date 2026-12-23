@@ -170,8 +170,8 @@
     }
   ],
   "ratchet": {
-    "README.md": 316,
-    "DATA-DICTIONARY.md": 215
+    "README.md": 315,
+    "DATA-DICTIONARY.md": 227
   },
   "ratchetRaises": [
     {
@@ -187,6 +187,13 @@
       "to": 215,
       "why": "four new columns (source_artifact_id, structure_artifact_id, panel_artifact_id, panel_status) and the v_vote_sources view each need a row or section",
       "decided": "2026-09-09"
+    },
+    {
+      "path": "DATA-DICTIONARY.md",
+      "from": 215,
+      "to": 227,
+      "why": "columns published since September (record_source, the printed-agenda fields, vote_gap_*, record_conflict_*, artifact derivation) each need a row",
+      "decided": "2026-12-23"
     }
   ]
 }

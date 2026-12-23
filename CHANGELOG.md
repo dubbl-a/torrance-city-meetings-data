@@ -3,6 +3,31 @@
 Notable changes to this dataset and its documentation. Dates are the date of
 publication.
 
+## 2026-12-23
+
+### Added
+
+- 39 earlier meetings. The record now starts on 2022-06-14, just before the July
+  2022 installation, instead of 2023-08-08: 142 meetings, 1,513 motions and
+  10,437 vote rows, of which 9,522 carry a published value.
+- Motions and votes for four meetings the clerk's index lacks, written from the
+  approved minutes and marked `record_source = 'approved_minutes'`.
+- `motions.vote_gap_reason` and its detail say why a value is blank, and
+  `motions.record_conflict_note` says where the approved minutes disagree with
+  another record of the vote.
+- `agenda_items` carries what the printed agenda says beside each item, such as
+  expenditure, funding source and recommending office.
+- `artifacts.derived_from_artifact_id` and `artifacts.produced_by`.
+
+### Corrected
+
+- Votes on 2024-04-09 that had been attached to the wrong motions.
+
+### Updated
+
+- `schema.sql` regenerated. README and data dictionary describe the new columns,
+  the overlapping vote-source windows and the current gaps.
+
 ## 2026-09-09
 
 ### Updated
