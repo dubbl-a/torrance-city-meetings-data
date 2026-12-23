@@ -45,8 +45,8 @@ all.
 ## Coverage and freshness
 
 142 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,327
-agenda items, 1,513 motions, 10,434 vote rows, 1,108 item identifiers, 14
-members, 16 seats and 2,349 provenance records. Of the 10,434 vote rows, 9,519
+agenda items, 1,513 motions, 10,437 vote rows, 1,108 item identifiers, 14
+members, 16 seats and 2,349 provenance records. Of the 10,437 vote rows, 9,522
 carry a published vote value and 915 do not. Counts are as of 2026-12-23.
 
 The maintainer republishes after each meeting cycle. To see when your copy was
@@ -277,7 +277,7 @@ described under "How to read the votes correctly", and 67 have none, most of the
 written from the minutes; `motions.panel_status` marks each. Three of the 43
 still have a blank value.
 
-On six motions the approved minutes disagree with another record of the vote, or
+On five motions the approved minutes disagree with another record of the vote, or
 do not add up. `motions.record_conflict_note` says what each record states.
 
 Coverage is the City Council only. Commissions and committees are planned, and

@@ -279,9 +279,10 @@ ALTER TABLE meetings.item_identifiers ADD COLUMN IF NOT EXISTS record_source tex
 -- read. It is a statement about OUR record, never about the council, and it is
 -- cleared the moment any value lands on the motion.
 --
--- record_conflict_* is the opposite lifetime: it is permanent, and it says two
--- clerk-authored records contradicted each other on this motion and how the
--- tie fell. It never implies the outcome column changed. No FK on the array:
+-- record_conflict_* is the opposite lifetime: a value landing does not clear
+-- it. It says two clerk-authored records contradicted each other on this motion,
+-- and stays while the minutes are still read that way. It never implies the
+-- outcome column changed. No FK on the array:
 -- Postgres has none for array elements, and the laptop's
 -- record_conflict_citations_resolve is the check that every id resolves.
 ALTER TABLE meetings.motions ADD COLUMN IF NOT EXISTS vote_gap_reason text;
