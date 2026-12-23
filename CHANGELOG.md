@@ -10,6 +10,9 @@ publication.
 - 39 earlier meetings. The record now starts on 2022-06-14, just before the July
   2022 installation, instead of 2023-08-08: 142 meetings, 1,513 motions and
   10,437 vote rows, of which 9,522 carry a published value.
+- 89 more vote values for five meetings from 2026-10-06 through 2026-12-01, read
+  from the City Clerk's spoken announcements. That makes 9,611 vote rows with a
+  published value and 826 without.
 - Motions and votes for four meetings the clerk's index lacks, written from the
   approved minutes and marked `record_source = 'approved_minutes'`.
 - `motions.vote_gap_reason` and its detail say why a value is blank, and

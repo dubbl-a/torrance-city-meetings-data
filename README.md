@@ -46,8 +46,8 @@ all.
 
 142 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,327
 agenda items, 1,513 motions, 10,437 vote rows, 1,108 item identifiers, 14
-members, 16 seats and 2,349 provenance records. Of the 10,437 vote rows, 9,522
-carry a published vote value and 915 do not. Counts are as of 2026-12-23.
+members, 16 seats and 2,410 provenance records. Of the 10,437 vote rows, 9,611
+carry a published vote value and 826 do not. Counts are as of 2026-12-23.
 
 The maintainer republishes after each meeting cycle. To see when your copy was
 last written and what landed in it, read `meetings.publish_runs`, which has one
