@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.31.1",
   "defaultBranch": "main",
   "branchPolicy": "pr",
   "protectedBranches": [
@@ -171,7 +171,8 @@
   ],
   "ratchet": {
     "README.md": 315,
-    "DATA-DICTIONARY.md": 227
+    "DATA-DICTIONARY.md": 227,
+    "coload:bytes": 32142
   },
   "ratchetRaises": [
     {

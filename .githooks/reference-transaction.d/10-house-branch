@@ -1,0 +1,353 @@
+#!/usr/bin/env bash
+# house branch guard, reference-transaction half of the floor.
+#
+# Managed by house: `house render` writes this file and .house/lock.json
+# records it, so a local edit is reported as tamper.
+#
+# This is the half that no `--no-verify` reaches. Every way of moving a ref
+# goes through git's ref transaction: merge, rebase, cherry-pick, revert,
+# amend, reset, update-ref, and a plain commit. So the rule here is not about
+# a command at all: a protected branch may only come to rest on a commit the
+# remote already has.
+#
+# A fast-forward `git pull` on main therefore passes. A local merge commit on
+# main does not. See ADR 0013 and issue #58.
+#
+# Whether a branch is protected, and under which policy, is read from that
+# branch's own commit, not from HEAD, so what is checked out has no say over
+# another branch's policy. See ADR 0027.
+#
+# Arguments: <state>, one of prepared|committed|aborted. Only `prepared` can
+# still refuse, so the other two exit immediately.
+# Stdin:     <old-sha> <new-sha> <ref>, one line per ref in the transaction.
+#
+# git calls this hook only from 2.28 on (2.28 to 2.30 use the same name and
+# interface). On an older git it never runs, which is documented rather than
+# worked around: pre-commit and pre-push are the floor there.
+set -u
+
+[ "${1:-}" = "prepared" ] || exit 0
+
+lines=$(cat)
+
+# Fast path, before house.json is even looked for: most transactions touch
+# refs/remotes (a fetch), refs/tags, ORIG_HEAD or a stash, and this guard has
+# nothing to say about any of them.
+case "$lines" in
+  *refs/heads/*) ;;
+  *) exit 0 ;;
+esac
+
+LIB="${HOUSE_GITHOOKS_DIR:-$(cd "$(dirname "$0")/.." && pwd)}/house-lib.sh"
+if [ ! -r "$LIB" ]; then
+  printf 'house reference-transaction: cannot read %s; refusing rather than guessing.\n' "$LIB" >&2
+  exit 1
+fi
+# shellcheck source=/dev/null
+. "$LIB"
+
+top=$(house_toplevel) || exit 0
+# shellcheck disable=SC2034 # read by house_refuse in house-lib.sh
+HOUSE_TOPLEVEL="$top"
+
+# The policy that governs a branch is the one that branch already carries:
+# each protected ref is judged by `<its current commit>:house.json`, read in the
+# loop below, never by HEAD's policy; its carve-outs come from there too, as
+# part of the policy that landed on it. HEAD can only add protected names, and
+# decides alone only for a ref whose commit has no house.json at all (a branch
+# that never adopted house). HEAD is whatever is checked out, so reading it
+# let a feature branch that commits `branchPolicy: direct` (or drops house.json)
+# stand this guard down for a move of master made from that branch. A weaker
+# policy now takes effect once it is on the protected branch itself, which is
+# the PR the policy asks for. See ADR 0027.
+#
+# The rule itself, trusted source plus HEAD, lives in house-lib.sh
+# (house_head_read, house_source_read, house_policy_decide), shared with
+# pre-push. Here the trusted source is the moved ref's current commit. HEAD's
+# reading is taken once, up front: one that exists and cannot be read (bad
+# JSON, no jq or node) refuses every branch move, the fail-closed posture this
+# hook has always had, so a worktree add under a PATH with no JSON reader
+# still leaves no branch behind.
+house_head_read "$top"
+[ "$HOUSE_HEAD_RC" -eq 2 ] && exit 1
+
+is_zero_sha() {
+  case "$1" in
+    "" | *[!0]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+# For a step that failed and would leave a move unread (`for-each-ref`, `awk`),
+# which the caller then refuses: exits 0 where this guard has no say, a repo
+# with no commit yet, or no house.json in HEAD, the working tree or any branch
+# the transaction names.
+exit_if_no_say() {
+  local commits ref rc=0 named named_n=0
+  commits=$(git rev-list -n 1 --all 2>/dev/null) && [ -z "$commits" ] && exit 0
+  named=()
+  while read -r _ _ ref; do
+    case "$ref" in
+      refs/heads/*) named[named_n]="$ref"; named_n=$((named_n + 1)) ;;
+    esac
+  done <<EOF
+$lines
+EOF
+  house_manifest_read "$top" HEAD ${named[@]+"${named[@]}"} || rc=$?
+  [ "$rc" -eq 1 ] && exit 0
+  return 0
+}
+
+# A first pass over the transaction, collecting every remote-tracking ref it
+# updates as "<branch> <new-sha>" lines. When the SAME transaction publishes
+# refs/remotes/<remote>/<branch> at the sha refs/heads/<branch> is moving to,
+# the remote is handing this clone that commit right now: `git fetch origin
+# master:master` has exactly that shape, and it is a fast-forward the remote
+# owns rather than local work.
+#
+# Forging that line means writing a remote-tracking ref by hand, which is on
+# the PreToolUse hook's disable list (`update-ref refs/remotes/.../<protected>`).
+#
+# One awk pass, not a string grown a line at a time: bash copies the whole
+# string on every append, which made a fetch of thousands of refs quadratic.
+remote_updates=""
+case "$lines" in
+  *refs/remotes/*)
+    remote_updates=$(printf '%s\n' "$lines" | awk '
+      NF == 3 && index($3, "refs/remotes/") == 1 {
+        tail = substr($3, length("refs/remotes/") + 1)
+        slash = index(tail, "/")
+        if (slash) print substr(tail, slash + 1), $2
+      }
+    ')
+    ;;
+esac
+
+# True when the transaction also publishes <branch> on a remote at <sha>.
+published_in_this_transaction() { # <branch> <sha>
+  local want="$1 $2" entry
+  [ -z "$remote_updates" ] && return 1
+  while IFS= read -r entry; do
+    [ "$entry" = "$want" ] && return 0
+  done <<EOF
+$remote_updates
+EOF
+  return 1
+}
+
+# True when <sha> is already reachable from some remote-tracking ref for
+# <branch>, which is the whole test: a commit the remote has is a commit a PR
+# could have carried.
+#
+# --no-replace-objects, because the walk itself is the question being asked. A
+# replace ref makes refs/remotes/<remote>/<branch> READ as some other commit,
+# and a replacement whose parent is the local work would otherwise make this
+# function say the remote has a commit it has never seen. `git replace` needs
+# no commit and no push; the PreToolUse hook refuses the command that writes
+# one, and the walk here ignores the result either way.
+on_a_remote() {
+  local sha="$1" branch="$2" ref
+  while IFS= read -r ref; do
+    [ -z "$ref" ] && continue
+    if git --no-replace-objects merge-base --is-ancestor "$sha" "$ref" 2>/dev/null; then
+      return 0
+    fi
+  done <<EOF
+$(git for-each-ref --format='%(refname)' "refs/remotes/*/$branch" 2>/dev/null)
+EOF
+  return 1
+}
+
+# Every branch line's current value, resolved in ONE pass: a single
+# `for-each-ref` joined against the transaction in awk. pack-refs and gc hand
+# this hook every branch at once with no old value stated, so a git process per
+# line, or a lookup that scans the whole ref list per line (quadratic in bash
+# 3.2), would stall them in a repo with many branches. Each output line is
+# "<old> <new> <ref> <current>", with `-` for a ref that does not exist yet.
+# Refnames cannot hold a space, so the fields cannot run together.
+#
+# The list is taken on its own, since inside the pipeline its failure would be
+# lost, and without it every line reads as a creation.
+heads=$(git for-each-ref --format='%(objectname) %(refname)' refs/heads/ 2>/dev/null) || {
+  exit_if_no_say
+  printf 'house reference-transaction: `git for-each-ref` failed, so the branches being moved cannot be read; refusing rather than guessing.\n' >&2
+  printf 'house reference-transaction: run `git for-each-ref refs/heads/` to see its error.\n' >&2
+  exit 1
+}
+joined=$(
+  {
+    printf '%s\n' "$heads"
+    printf '%s\n' '--'
+    printf '%s\n' "$lines"
+  } | awk '
+    sep == 0 { if ($0 == "--") { sep = 1; next } cur[$2] = $1; next }
+    NF == 3 && index($3, "refs/heads/") == 1 { print $1, $2, $3, (($3 in cur) ? cur[$3] : "-") }
+  '
+) || {
+  # An `awk` that is missing or fails leaves this list empty or short, and a
+  # line never read is a line never refused.
+  exit_if_no_say
+  printf 'house reference-transaction: `awk` failed while reading the branch moves, so it is likely missing or failing on PATH=%s; refusing rather than guessing.\n' "${PATH:-}" >&2
+  printf 'house reference-transaction: put a working awk in one of those folders, or run the git command from your own shell.\n' >&2
+  exit 1
+}
+
+# The cheap pass: every line that does not move an existing branch is dropped
+# here, with no git call and no manifest read. What is left moves a branch.
+# Collected with explicit counters, because bash 3.2 under `set -u` treats
+# ${#a[@]} on an empty array as unbound.
+m_old=()
+m_new=()
+m_ref=()
+m_cur=()
+moved_n=0
+while read -r old_sha new_sha ref cur; do
+  [ -z "${ref:-}" ] && continue
+
+  # Deleting the branch locally is not moving it onto work the remote has
+  # never seen; `git branch -D master` lands here.
+  is_zero_sha "$new_sha" && continue
+
+  # Creation is read from the ref, NOT from an all-zero old sha. git reports
+  # zeros whenever the caller did not state an expected old value, so
+  # `git update-ref refs/heads/master <sha>` on an existing master arrives
+  # looking exactly like a creation. In the `prepared` state the ref still
+  # reads its old value, so asking git is the fact and the sha is the guess.
+  # A ref being created has no commit of its own to carry a policy, and
+  # creating it moves nothing, so it is allowed before any policy is read.
+  [ "$cur" = "-" ] && continue
+  is_zero_sha "$old_sha" && old_sha="$cur"
+
+  # A transaction that rewrites the ref to the value it already has does not
+  # MOVE the branch, so it is none of this guard's business however far ahead
+  # of the remote that branch is. git does this constantly: pack-refs (and so
+  # `git gc`, whose pack-refs transaction was being silently aborted), `git
+  # reset --hard HEAD`, `git stash push`, `git worktree add <path> <branch>`,
+  # `git branch -f <branch> <branch>`.
+  [ "$new_sha" = "$cur" ] && continue
+  [ "$new_sha" = "$old_sha" ] && continue
+
+  m_old[moved_n]="$old_sha"
+  m_new[moved_n]="$new_sha"
+  m_ref[moved_n]="$ref"
+  m_cur[moved_n]="$cur"
+  moved_n=$((moved_n + 1))
+done <<EOF
+$joined
+EOF
+[ "$moved_n" -eq 0 ] && exit 0
+
+# The manifest blob of every moved ref's current commit, and HEAD's, in ONE
+# `cat-file --batch-check`, so a transaction moving many branches costs one git
+# process here. --no-replace-objects for the reason house_manifest_read gives.
+head_blob=""
+m_blob=()
+blob_i=-1
+while read -r b_type b_name; do
+  [ -z "${b_type:-}" ] && continue
+  b=""
+  [ "${b_type:-}" = "blob" ] && b="$b_name"
+  if [ "$blob_i" -lt 0 ]; then
+    head_blob="$b"
+  else
+    m_blob[blob_i]="$b"
+  fi
+  blob_i=$((blob_i + 1))
+done <<EOF
+$({ printf '%s\n' 'HEAD:house.json'; printf '%s:house.json\n' "${m_cur[@]}"; } | git --no-replace-objects cat-file --batch-check='%(objecttype) %(objectname)' 2>/dev/null)
+EOF
+
+# git answers every line, so a short answer means it died: in a partial clone,
+# on the first manifest, or tree holding one, it had to fetch and could not. The
+# lines it never answered are read one by one below, by name, so a manifest that
+# is here is still read and one that is not is unreadable rather than absent.
+# Those reads may try the fetch again, on purpose: with lazy fetching off, git
+# reports a tree it does not have as a path that is not there.
+if [ "$blob_i" -lt "$moved_n" ]; then
+  [ "$blob_i" -lt 0 ] && blob_i=0
+  while [ "$blob_i" -lt "$moved_n" ]; do
+    m_blob[blob_i]="${m_cur[$blob_i]}:house.json"
+    blob_i=$((blob_i + 1))
+  done
+fi
+
+# The lines are decided in blob order, so each distinct manifest is parsed
+# once however the transaction orders them: house_source_read keeps one entry,
+# and branches whose tips alternate between two manifests would otherwise cost
+# a parse per line. Refusals are kept by line index, so they print in the
+# transaction's order. One `sort` process.
+order=$(
+  i=0
+  while [ "$i" -lt "$moved_n" ]; do
+    printf '%s %s\n' "${m_blob[$i]:--}" "$i"
+    i=$((i + 1))
+  done | sort
+)
+
+# Collected by line index; bash expands a sparse array in index order.
+refused=()
+refused_n=0
+decided_n=0
+
+# Read on fd 3, so nothing the body runs can consume the list.
+while read -r _ i <&3; do
+  [ -z "${i:-}" ] && continue
+  decided_n=$((decided_n + 1))
+  old_sha="${m_old[$i]}"
+  new_sha="${m_new[$i]}"
+  ref="${m_ref[$i]}"
+  blob="${m_blob[$i]:-}"
+  branch="${ref#refs/heads/}"
+
+  # The trusted source is this ref's current commit (see the top of this
+  # file); house_policy_decide applies the shared rule. A blob equal to HEAD's
+  # takes the missing-manifest path without a parse, because that path's
+  # answer, HEAD's reading, is then exactly the blob's own reading plus HEAD's
+  # names.
+  cur="${m_cur[$i]}"
+  state=missing
+  if [ -n "$blob" ] && [ "$blob" != "$head_blob" ]; then
+    state="read"
+    rc=0
+    house_source_read "$top" "$blob" "$cur:house.json" || rc=$?
+    [ "$rc" -eq 1 ] && state=missing
+    [ "$rc" -eq 2 ] && state=unreadable
+  fi
+  house_policy_decide "$state" "$cur:house.json cannot be read" || continue
+  [ "$HOUSE_POLICY" = "pr" ] || continue
+  house_is_protected "$branch" || continue
+
+  published_in_this_transaction "$branch" "$new_sha" && continue
+
+  on_a_remote "$new_sha" "$branch" && continue
+
+  # The same carve-out escape the other two guards honour, so a repo whose
+  # house.json carves out (say) docs/* is not told yes by pre-commit and no
+  # here. Without it, a carve-out would be unusable on git 2.28 and up.
+  if git --no-replace-objects cat-file -e "$old_sha^{commit}" 2>/dev/null && git --no-replace-objects cat-file -e "$new_sha^{commit}" 2>/dev/null; then
+    changed=$(git --no-replace-objects diff --name-only "$old_sha" "$new_sha" 2>/dev/null || printf '')
+    house_carve_out_satisfied "$changed" && continue
+  fi
+
+  refused[i]="$ref -> $new_sha"
+  refused_n=$((refused_n + 1))
+done 3<<EOF
+$order
+EOF
+
+# Every moved line must have been decided. A `sort` that is missing or fails
+# leaves the list short, and a line never decided is a line never refused.
+if [ "$decided_n" -ne "$moved_n" ]; then
+  printf 'house reference-transaction: decided %s of %s branch moves, so `sort` is likely missing or failing on PATH=%s; refusing rather than guessing.\n' "$decided_n" "$moved_n" "${PATH:-}" >&2
+  printf 'house reference-transaction: put a working sort in one of those folders, or run the git command from your own shell.\n' >&2
+  exit 1
+fi
+
+[ "$refused_n" -eq 0 ] && exit 0
+
+house_refuse "reference-transaction" \
+  "moving a protected branch onto a commit no remote has:" \
+  "${refused[@]}" \
+  "A merge, rebase, cherry-pick, revert, amend, reset or update-ref did this." \
+  "A fast-forward from the remote is fine; local work is not."
+exit 1

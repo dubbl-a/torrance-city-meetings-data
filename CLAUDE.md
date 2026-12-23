@@ -40,17 +40,20 @@ Topic-specific rules load only when a matching path is open. Grep
 
 | File | Loads when working in | Covers |
 | --- | --- | --- |
-| `.claude/rules/house/docs.md` | `README.md`, `CHANGELOG.md`, `.claude/rules/**` | anchoring claims, file budgets, the docs gate |
-| `.claude/rules/house/github.md` | `.github/**` | workflows, issue templates, the Actions budget |
+| `.claude/rules/house/docs.md` | `CLAUDE.md`, `README.md`, `CHANGELOG.md`, `DATA-DICTIONARY.md`, `.claude/rules/**` | anchoring claims, file budgets, the docs gate |
+| `.claude/rules/house/github.md` | `.github/**`, `.githooks/**` | workflows, issue templates, git hooks, the Actions budget |
 | `.claude/rules/house/engineering.md` | `scripts/**` | the small amount of vendored tooling |
-| `.claude/rules/house/claude-code.md` | `.claude/**` | rule-file and settings conventions |
+| `.claude/rules/house/claude-code.md` | `.claude/**`, `CLAUDE.md` | rule-file conventions |
+| `.claude/rules/house/claude-code-sessions.md` | `.claude/**`, `CLAUDE.md` | how sessions and subagents are run |
+| `.claude/rules/house/claude-code-hooks.md` | `.claude/settings*.json` | hooks and committed settings |
 
 ## Build-time guards
 
-`node .house/check.mjs` is the only gate. It resolves every backticked token in
+`node .house/check.mjs` is the documentation gate. It resolves every backticked token in
 a scanned document against the repository, so a claim about a table, a column or
 a query file fails the run on the commit that makes it wrong. Run it before
-opening a pull request.
+opening a pull request. CI runs it too, then scans the git history for secrets
+with `scripts/house/scan-dist-secrets.mjs`.
 
 ## What not to do
 

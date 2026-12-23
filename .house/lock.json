@@ -4,19 +4,37 @@
       "path": ".claude/rules/house/claude-code.md",
       "module": "claude-code",
       "source": "modules/claude-code/rules/claude-code.md",
-      "bodySha256": "daf6ee0bebae243033819e006362e4244ac051eb229859763270919ba9b7695c"
+      "bodySha256": "cdab75c9483003d9c6f9d85c5f2e31560584af0b131db75306e1ee0309ef53f7"
+    },
+    {
+      "path": ".claude/rules/house/claude-code-hooks.md",
+      "module": "claude-code",
+      "source": "modules/claude-code/rules/claude-code-hooks.md",
+      "bodySha256": "42ef077ececf75dd1916ac6e56efd3e3558d2a1f351d3e0d5a9c721f36e4f30a"
+    },
+    {
+      "path": ".claude/rules/house/claude-code-sessions.md",
+      "module": "claude-code",
+      "source": "modules/claude-code/rules/claude-code-sessions.md",
+      "bodySha256": "0b0447ddd2fc415a0fc5fa9a2007c75f6827be9d8cbed13bbcacf43a6215b070"
+    },
+    {
+      "path": "scripts/house/check-deep-research-upstream.mjs",
+      "module": "claude-code",
+      "source": "modules/claude-code/files/check-deep-research-upstream.mjs",
+      "bodySha256": "1091aa9dbee15eccc634347ac845cb97aebec0ad6b423e93ed04eb282c07132c"
     },
     {
       "path": ".claude/rules/house/docs.md",
       "module": "docs",
       "source": "modules/docs/rules/docs.md",
-      "bodySha256": "0a3cbae63877bfe102d1e8d4c0f9917d609ceafd880fdd1899a9777d161e8a6e"
+      "bodySha256": "26f88544c98c36692a362a0c26db25e259247fcc4bfa86cc9131dd9f2faf1489"
     },
     {
       "path": ".claude/rules/house/engineering.md",
       "module": "engineering",
       "source": "modules/engineering/rules/engineering.md",
-      "bodySha256": "10945c7d4bffdb522c8751582bfffe520c7ececde35d50b14f58ecb16e48c215"
+      "bodySha256": "15c82062a6fe1581822dc0fb1409cc89af81303e6b8284dae6e2e7ae94c9a994"
     },
     {
       "path": "scripts/house/is-main.mjs",
@@ -28,28 +46,87 @@
       "path": ".claude/rules/house/github.md",
       "module": "github",
       "source": "modules/github/rules/github.md",
-      "bodySha256": "d93b28fcee4bba138772283d129c292da1566e4bd994f9364b19022d57144eca"
+      "bodySha256": "e5042f34c82e7cd6ea31a5017c4ae7b5d4688cab872656630f1dfbd0e5acfb9d"
     },
     {
       "path": "scripts/house/scan-dist-secrets.mjs",
       "module": "github",
       "source": "modules/github/files/scan-dist-secrets.mjs",
-      "bodySha256": "c4400043f5b030dd0eec067a68e5efa6d076d004bb70209403ebf1c42ca7e854"
+      "bodySha256": "d5e6b872eb2b22d25245c8219d52b4d5aa29b8c6b729b53b99f6d947ba17b509"
     },
     {
       "path": "scripts/house/cleanup-worktree.sh",
       "module": "github",
       "source": "modules/github/files/cleanup-worktree.sh",
-      "bodySha256": "b385be66aeb3f45a59b6f19d6ce3dd54d0f003a82378124ff785c365a37788ef"
+      "bodySha256": "e7921dc31914ac27d109401bd96af9b645e0928476cdf71154baae693242857d"
+    },
+    {
+      "path": "scripts/house/arm-git-hooks.sh",
+      "module": "github",
+      "source": "modules/github/files/arm-git-hooks.sh",
+      "bodySha256": "817dc49cb63b08bda9865cc690af0a7a5b9df3b1b72e8558c2f8c2c4f912aa67"
+    },
+    {
+      "path": ".githooks/pre-commit",
+      "module": "github",
+      "source": "modules/github/files/githooks/pre-commit",
+      "bodySha256": "ae0c683f0219c04b2020efd36f0d9aba93ec575a2b1bd7a2e99410d0a68ed4b0"
+    },
+    {
+      "path": ".githooks/pre-push",
+      "module": "github",
+      "source": "modules/github/files/githooks/pre-push",
+      "bodySha256": "b02cd0109cae5e3c6a82369be709b291b7842f566f5b2352bb3c9457b539e3aa"
+    },
+    {
+      "path": ".githooks/reference-transaction",
+      "module": "github",
+      "source": "modules/github/files/githooks/reference-transaction",
+      "bodySha256": "4b1704e8f183142baa37d1c0fc40627976ffb5e0783403d2b89a15b46fd5a2bc"
+    },
+    {
+      "path": ".githooks/house-lib.sh",
+      "module": "github",
+      "source": "modules/github/files/githooks/house-lib.sh",
+      "bodySha256": "81a9f308007f9cee09f662e0e1331cf2020dd61b7ad31d7fe05ffb75664fb39b"
+    },
+    {
+      "path": ".githooks/pre-commit.d/10-house-branch",
+      "module": "github",
+      "source": "modules/github/files/githooks/pre-commit.d/10-house-branch",
+      "bodySha256": "a0f686a5351941bf85ef00207f7ea1e92c862f5487c4e2f10a947445fbc44874"
+    },
+    {
+      "path": ".githooks/pre-push.d/10-house-branch",
+      "module": "github",
+      "source": "modules/github/files/githooks/pre-push.d/10-house-branch",
+      "bodySha256": "c47e74ca48be98f1a1e96d5872b072d1626a6c52b24f779f177ecb00a494db30"
+    },
+    {
+      "path": ".githooks/reference-transaction.d/10-house-branch",
+      "module": "github",
+      "source": "modules/github/files/githooks/reference-transaction.d/10-house-branch",
+      "bodySha256": "778b9cf576a9dd9ae0ffb735e494445059713227ba8dcd95d0320c8853d38982"
     },
     {
       "path": ".house/check.mjs",
       "module": "_payload",
       "source": "payload/check.mjs",
-      "bodySha256": "9241f595ad96a2c59dc5862b8ac8b42286b74447271911faac82c4958c4cd375"
+      "bodySha256": "ca49f02e9137f6adbc7ad7a09b3dc456f840385e4093c09480fec7d0a0215d66"
+    },
+    {
+      "path": ".claude/rules/house/all-rules.md",
+      "module": "_render",
+      "source": "rules-list",
+      "kind": "rules-list",
+      "bodySha256": "89a608cad0439b8ea1074fccd0a71b5378636d2b099c9c62bb2cc78dd3173bf8"
     }
   ],
   "scaffolds": [
+    {
+      "template": ".worktreeinclude",
+      "path": ".worktreeinclude"
+    },
     {
       "template": "CLAUDE.md.skeleton",
       "path": "CLAUDE.md.house-skeleton"
@@ -61,6 +138,192 @@
     {
       "template": "pr-checks.yml",
       "path": ".github/workflows/pr-checks.yml"
+    },
+    {
+      "template": "pre-commit.d/20-secrets",
+      "path": ".githooks/pre-commit.d/20-secrets"
+    },
+    {
+      "template": "pre-commit.d/25-secret-content",
+      "path": ".githooks/pre-commit.d/25-secret-content"
     }
-  ]
+  ],
+  "detectPaths": {
+    "database": [
+      "db/",
+      "migrations/"
+    ],
+    "deployment": [
+      "wrangler.toml",
+      "vercel.json",
+      "Dockerfile",
+      "astro.config.mjs",
+      "astro.config.js",
+      "astro.config.ts",
+      "astro.config.mts",
+      "astro.config.cjs",
+      "astro.config.cts"
+    ],
+    "evals": [
+      "evals/",
+      "eval/"
+    ]
+  },
+  "modules": {
+    "claude-code": {
+      "default": "on",
+      "rules": 3,
+      "config": {
+        "claudeWorkflowGlobs": [],
+        "claudeGlobs": [
+          ".claude/**",
+          "CLAUDE.md"
+        ]
+      },
+      "pathSlots": [
+        "claudeGlobs",
+        "claudeWorkflowGlobs",
+        "claudeHookGlobs"
+      ],
+      "globs": [
+        ".claude/**",
+        "CLAUDE.md",
+        ".claude/settings*.json",
+        ".claude/hooks/**"
+      ]
+    },
+    "data-pipelines": {
+      "default": "detect",
+      "rules": 1
+    },
+    "database": {
+      "default": "detect",
+      "rules": 1
+    },
+    "deployment": {
+      "default": "detect",
+      "rules": 1
+    },
+    "docs": {
+      "default": "on",
+      "rules": 1,
+      "config": {
+        "roots": [],
+        "excludeFiles": [],
+        "archiveDirs": [],
+        "scanArchive": false,
+        "haystackDirs": [
+          "queries",
+          "schema.sql"
+        ],
+        "extraPathRoots": [],
+        "packageRoots": [],
+        "buildArtifactPrefixes": [],
+        "classPrefixes": [],
+        "componentSuffixes": [],
+        "componentAllowlist": [],
+        "bareScriptAllowlist": [],
+        "lengthLimits": {
+          "CLAUDE.md": 100,
+          "README.md": 295,
+          "DATA-DICTIONARY.md": 195,
+          ".claude/rules/house/*.md": 200
+        },
+        "maxCoLoadLines": 400,
+        "docFiles": [
+          "CLAUDE.md",
+          "README.md",
+          "CHANGELOG.md",
+          "DATA-DICTIONARY.md",
+          ".claude/rules/**"
+        ],
+        "emDash": {
+          "mode": "all",
+          "paths": [
+            "README.md",
+            "CHANGELOG.md",
+            "DATA-DICTIONARY.md",
+            "CLAUDE.md",
+            ".github/PULL_REQUEST_TEMPLATE.md"
+          ],
+          "exclude": []
+        }
+      },
+      "pathSlots": [
+        "docFiles"
+      ],
+      "globs": [
+        "CLAUDE.md",
+        "README.md",
+        "CHANGELOG.md",
+        "DATA-DICTIONARY.md",
+        ".claude/rules/**"
+      ]
+    },
+    "engineering": {
+      "default": "on",
+      "rules": 1,
+      "config": {
+        "codeGlobs": [],
+        "gateGlobs": [],
+        "codeRoots": [
+          "scripts/**",
+          "src/**",
+          "lib/**"
+        ]
+      },
+      "pathSlots": [
+        "codeRoots",
+        "codeGlobs",
+        "gateGlobs"
+      ],
+      "globs": [
+        "scripts/**",
+        "src/**",
+        "lib/**"
+      ]
+    },
+    "evals": {
+      "default": "detect",
+      "rules": 1
+    },
+    "github": {
+      "default": "on",
+      "rules": 1,
+      "config": {
+        "actionsBudgetMinutes": 2000,
+        "secretGlobs": [],
+        "githubGlobs": [
+          ".github/**",
+          ".githooks/**",
+          ".env.example"
+        ]
+      },
+      "pathSlots": [
+        "githubGlobs",
+        "secretGlobs"
+      ],
+      "globs": [
+        ".github/**",
+        ".githooks/**",
+        ".env.example"
+      ]
+    },
+    "llm-output": {
+      "default": "detect",
+      "rules": 1
+    },
+    "retrieval": {
+      "default": "off",
+      "rules": 1
+    },
+    "security": {
+      "default": "off",
+      "rules": 2
+    },
+    "testing": {
+      "default": "on",
+      "rules": 1
+    }
+  }
 }
