@@ -1,0 +1,85 @@
+{
+    "results": [
+        {
+            "id": "torrance-ca/city-council/2022-09-13/9b",
+            "rank": 1,
+            "links": {
+                "video": {
+                    "url": "https://torrance.granicus.com/player/clip/13985?view_id=8&redirect=true&starttime=18149",
+                    "offset_seconds": 18149
+                },
+                "agenda": {
+                    "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=676&compileOutputType=1",
+                    "page": 4
+                },
+                "source": {
+                    "url": "https://torrance.granicus.com/JSON.php?clip_id=13985",
+                    "kind": "structure_json"
+                }
+            },
+            "notes": [
+                "Motion 1: 7 votes are blank. The record does not say how those members voted. A blank is not a no or an absence."
+            ],
+            "title": "City Manager – Provide Update on Public Health Department Research. Expenditure: None.",
+            "meeting": {
+                "id": "torrance-ca/city-council/2022-09-13",
+                "date": "2022-09-13",
+                "kind": "regular",
+                "title": "City Council Meeting"
+            },
+            "motions": [
+                {
+                    "text": "Motion to Accept and file Recommendation of the City Manager that City Council receive a Public Health Department Research update. Moved by Councilmember Mattucci, seconded by Councilmember Kaji.",
+                    "names": {
+                        "no": [
+                        ],
+                        "blank": [
+                            "Asam Sheikh",
+                            "Aurelio Mattucci",
+                            "Bridgett Lewis",
+                            "George K. Chen",
+                            "Jon Kaji",
+                            "Mike Griffiths",
+                            "Sharon Kalani"
+                        ],
+                        "absent": [
+                        ],
+                        "abstain": [
+                        ],
+                        "recused": [
+                        ]
+                    },
+                    "counts": {
+                        "no": 0,
+                        "aye": 0,
+                        "blank": 7,
+                        "absent": 0,
+                        "abstain": 0,
+                        "recused": 0
+                    },
+                    "number": 1,
+                    "outcome": "approved",
+                    "moved_by": "Aurelio Mattucci",
+                    "seconded_by": "Jon Kaji",
+                    "motion_class": "procedural",
+                    "record_conflict_note": null
+                }
+            ],
+            "section": "ADMINISTRATIVE MATTERS",
+            "matched_by": "words",
+            "item_number": "9B",
+            "section_kind": "administrative",
+            "closed_session": false
+        }
+    ],
+    "words_from": "key_words",
+    "data_through": "2026-12-15",
+    "items_matched": 11,
+    "last_published": "2026-12-30T02:45:20Z",
+    "words_searched": [
+        "public",
+        "health",
+        "department",
+        "research"
+    ]
+}

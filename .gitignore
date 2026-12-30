@@ -2,3 +2,6 @@
 *.local
 .claude/worktrees/
 .superpowers/
+.dev.vars*
+service/node_modules/
+service/.cloudflare/

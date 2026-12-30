@@ -1,0 +1,125 @@
+{
+    "id": "torrance-ca/city-council/2026-08-25/8",
+    "links": {
+        "video": {
+            "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true&starttime=12123",
+            "offset_seconds": 12123
+        },
+        "agenda": {
+            "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=2714&compileOutputType=1",
+            "page": 2
+        },
+        "source": {
+            "url": "https://torrance.granicus.com/JSON.php?clip_id=14817",
+            "kind": "structure_json"
+        }
+    },
+    "notes": [
+        "Some sub-items have motions of their own, separate from the ones here: torrance-ca/city-council/2026-08-25/8c, torrance-ca/city-council/2026-08-25/8d, torrance-ca/city-council/2026-08-25/8i.",
+        "Motion 1: the city's own records disagree about this motion. Read record_conflict_note and the sources before relying on its outcome or votes."
+    ],
+    "title": "CONSENT CALENDAR Matters listed under the Consent Calendar are considered routine and will be enacted by one motion and one vote. There will be no separate discussion of these items. If discussion is desired, that item will be pulled by a Councilmember from the Consent Calendar and considered separately.",
+    "meeting": {
+        "id": "torrance-ca/city-council/2026-08-25",
+        "date": "2026-08-25",
+        "kind": "regular",
+        "title": "City Council Meeting"
+    },
+    "motions": [
+        {
+            "text": "Motion to Concur with staff recommendation Moved by Councilmember Lewis, seconded by Councilmember Lieu.",
+            "names": {
+                "no": [
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "aye",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Betty Lieu",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "David Kartsonis",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Linda Barnett",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14817?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 0,
+                "aye": 7,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 1,
+            "outcome": "approved",
+            "moved_by": "Bridgett Lewis",
+            "seconded_by": "Betty Lieu",
+            "motion_class": "substantive",
+            "record_conflict_note": "The ratified minutes print 6-0. Read against the roll, that leaves 7 members voting, not 6, so no vote was taken from them. The recorded values come from the clerk's announcement in the meeting recording: 7 aye. They are unchanged."
+        }
+    ],
+    "section": "CONSENT CALENDAR Matters listed under the Consent Calendar are considered routine and will be enacted by one motion and one vote. There will be no separate discussion of these items. If discussion is desired, that item will be pulled by a Councilmember from the Consent Calendar and considered separately.",
+    "identifiers": [
+    ],
+    "item_number": "8",
+    "same_number": [
+    ],
+    "section_kind": "consent",
+    "closed_session": false
+}

@@ -1,0 +1,38 @@
+{
+    "id": "torrance-ca/city-council/2025-11-18/8f",
+    "links": {
+        "video": {
+            "url": "https://torrance.granicus.com/player/clip/14581?view_id=8&redirect=true",
+            "offset_seconds": null
+        },
+        "agenda": {
+            "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=2416&compileOutputType=1",
+            "page": 3
+        },
+        "source": {
+            "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=2416&compileOutputType=1",
+            "kind": "agenda_pdf"
+        }
+    },
+    "notes": [
+        "The record has no motion for this item itself. That does not mean the council took no action on it.",
+        "Items on the consent calendar usually pass together in one motion, so this item may have passed with the consent calendar unless it was pulled from it. The motion on the consent calendar is recorded at torrance-ca/city-council/2025-11-18/8."
+    ],
+    "title": "Parks and Recreation Commission and Community Services – Approve Pickleball Court Policies at Wilson Park. Expenditure: None.",
+    "meeting": {
+        "id": "torrance-ca/city-council/2025-11-18",
+        "date": "2025-11-18",
+        "kind": "regular",
+        "title": "City Council Meeting"
+    },
+    "motions": [
+    ],
+    "section": "CONSENT CALENDAR",
+    "identifiers": [
+    ],
+    "item_number": "8F",
+    "same_number": [
+    ],
+    "section_kind": "consent",
+    "closed_session": false
+}

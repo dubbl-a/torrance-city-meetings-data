@@ -93,7 +93,9 @@
     "engineering": {
       "enabled": true,
       "config": {
-        "codeGlobs": [],
+        "codeGlobs": [
+          "service/src/**"
+        ],
         "gateGlobs": [],
         "codeRoots": [
           "scripts/**",
