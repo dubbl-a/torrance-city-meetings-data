@@ -4,6 +4,8 @@ One Cloudflare Worker in front of the dataset's two search functions, so that AI
 apps and programs can use it without a password. It returns records and never
 writes an answer.
 
+**It is not running yet.** Its public address will replace this line.
+
 | Address | Answer |
 | --- | --- |
 | `POST /mcp` | MCP, with two tools: `search` and `fetch` |
