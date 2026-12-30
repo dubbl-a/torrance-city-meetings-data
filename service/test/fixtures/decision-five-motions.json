@@ -1,0 +1,477 @@
+{
+    "id": "torrance-ca/city-council/2024-09-24/9a",
+    "links": {
+        "video": {
+            "url": "https://torrance.granicus.com/player/clip/14286?view_id=8&redirect=true&starttime=8177",
+            "offset_seconds": 8177
+        },
+        "agenda": {
+            "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=841&compileOutputType=1",
+            "page": 3
+        },
+        "source": {
+            "url": "https://torrance.granicus.com/JSON.php?clip_id=14286",
+            "kind": "structure_json"
+        }
+    },
+    "notes": [
+    ],
+    "title": "Community Services - Accept and File Update on Pickleball Facilities and Provide Direction Regarding Wilson Park and Sur La Brea Park Pickleball Facilities and El Retiro Tennis Courts. Expenditure: Approximately $16,000 (General Fund, Pending City Council Approval).",
+    "meeting": {
+        "id": "torrance-ca/city-council/2024-09-24",
+        "date": "2024-09-24",
+        "kind": "regular",
+        "title": "City Council Meeting"
+    },
+    "motions": [
+        {
+            "text": "Motion to Recommendation of the Community Services Director that City Council: Moved by Councilmember Kalani, seconded by Councilmember Lewis.",
+            "names": {
+                "no": [
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "aye",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Aurelio Mattucci",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "George K. Chen",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jon Kaji",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 0,
+                "aye": 7,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 1,
+            "outcome": "approved",
+            "moved_by": "Sharon Kalani",
+            "seconded_by": "Bridgett Lewis",
+            "motion_class": null,
+            "record_conflict_note": null
+        },
+        {
+            "text": "Motion to Recommendation of the Community Services Director that City Council: Moved by Councilmember Lewis, seconded by Councilmember Mattucci.",
+            "names": {
+                "no": [
+                    "George K. Chen",
+                    "Jon Kaji"
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "aye",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Aurelio Mattucci",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "no",
+                    "member": "George K. Chen",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "no",
+                    "member": "Jon Kaji",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 2,
+                "aye": 5,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 2,
+            "outcome": "approved",
+            "moved_by": "Bridgett Lewis",
+            "seconded_by": "Aurelio Mattucci",
+            "motion_class": null,
+            "record_conflict_note": null
+        },
+        {
+            "text": "Motion to Recommendation of the Community Services Director that City Council: Moved by Councilmember Lewis, seconded by Councilmember Mattucci.",
+            "names": {
+                "no": [
+                    "Asam Sheikh",
+                    "Sharon Kalani"
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "no",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Aurelio Mattucci",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "George K. Chen",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jon Kaji",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "no",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 2,
+                "aye": 5,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 3,
+            "outcome": "approved",
+            "moved_by": "Bridgett Lewis",
+            "seconded_by": "Aurelio Mattucci",
+            "motion_class": null,
+            "record_conflict_note": null
+        },
+        {
+            "text": "Motion to Recommendation of the Community Services Director that City Council: Moved by Councilmember Lewis, seconded by Councilmember Gerson.",
+            "names": {
+                "no": [
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "aye",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Aurelio Mattucci",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "George K. Chen",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jon Kaji",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=842&compileOutputType=1",
+                        "kind": "action_minutes"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 0,
+                "aye": 7,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 4,
+            "outcome": "approved",
+            "moved_by": "Bridgett Lewis",
+            "seconded_by": "Jeremy Gerson",
+            "motion_class": null,
+            "record_conflict_note": null
+        },
+        {
+            "text": "Motion to Recommendation of the Community Services Director that City Council: Moved by Councilmember Mattucci, seconded by Councilmember Lewis.",
+            "names": {
+                "no": [
+                    "George K. Chen",
+                    "Jeremy Gerson"
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "aye",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://publicdocs.torranceca.gov/WebLink/0/edoc/2128594/MINUTES_2024-09-24_City%20Council.pdf",
+                        "kind": "approved_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Aurelio Mattucci",
+                    "source": {
+                        "url": "https://publicdocs.torranceca.gov/WebLink/0/edoc/2128594/MINUTES_2024-09-24_City%20Council.pdf",
+                        "kind": "approved_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://publicdocs.torranceca.gov/WebLink/0/edoc/2128594/MINUTES_2024-09-24_City%20Council.pdf",
+                        "kind": "approved_minutes"
+                    }
+                },
+                {
+                    "vote": "no",
+                    "member": "George K. Chen",
+                    "source": {
+                        "url": "https://publicdocs.torranceca.gov/WebLink/0/edoc/2128594/MINUTES_2024-09-24_City%20Council.pdf",
+                        "kind": "approved_minutes"
+                    }
+                },
+                {
+                    "vote": "no",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://publicdocs.torranceca.gov/WebLink/0/edoc/2128594/MINUTES_2024-09-24_City%20Council.pdf",
+                        "kind": "approved_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jon Kaji",
+                    "source": {
+                        "url": "https://publicdocs.torranceca.gov/WebLink/0/edoc/2128594/MINUTES_2024-09-24_City%20Council.pdf",
+                        "kind": "approved_minutes"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://publicdocs.torranceca.gov/WebLink/0/edoc/2128594/MINUTES_2024-09-24_City%20Council.pdf",
+                        "kind": "approved_minutes"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 2,
+                "aye": 5,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 5,
+            "outcome": "approved",
+            "moved_by": "Aurelio Mattucci",
+            "seconded_by": "Bridgett Lewis",
+            "motion_class": null,
+            "record_conflict_note": null
+        }
+    ],
+    "section": "ADMINISTRATIVE MATTERS",
+    "identifiers": [
+    ],
+    "item_number": "9A",
+    "same_number": [
+    ],
+    "section_kind": "administrative",
+    "closed_session": false
+}

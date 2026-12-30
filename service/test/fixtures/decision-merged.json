@@ -1,0 +1,211 @@
+{
+    "id": "torrance-ca/city-council/2026-07-14/9a",
+    "links": {
+        "video": {
+            "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true&starttime=7304",
+            "offset_seconds": 7304
+        },
+        "agenda": {
+            "url": "https://torranceca.primegov.com/Public/CompiledDocument?meetingTemplateId=2694&compileOutputType=1",
+            "page": 4
+        },
+        "source": {
+            "url": "https://torrance.granicus.com/JSON.php?clip_id=14758",
+            "kind": "structure_json"
+        }
+    },
+    "notes": [
+    ],
+    "title": "Finance - Conduct Public Hearing and Adopt RESOLUTIONS Authorizing and Directing the Los Angeles County Assessor to Include Delinquent Solid Waste, Sewer Discharge, and Water Usage Fees as a Special Assessment. Expenditure: None.",
+    "meeting": {
+        "id": "torrance-ca/city-council/2026-07-14",
+        "date": "2026-07-14",
+        "kind": "regular",
+        "title": "City Council Meeting"
+    },
+    "motions": [
+        {
+            "text": "Motion to Close the Public Hearing Recommendation of the Finance Director that City Council: Moved by Councilmember Lewis, seconded by Councilmember Sheikh.",
+            "names": {
+                "no": [
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "aye",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Aurelio Mattucci",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "George K. Chen",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jon Kaji",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 0,
+                "aye": 7,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 1,
+            "outcome": "approved",
+            "moved_by": "Bridgett Lewis",
+            "seconded_by": "Asam Sheikh",
+            "motion_class": "procedural",
+            "record_conflict_note": null
+        },
+        {
+            "text": "Motion to Adopt Recommendation of the Finance Director that City Council: Moved by Councilmember Kalani, seconded by Councilmember Lewis.",
+            "names": {
+                "no": [
+                ],
+                "blank": [
+                ],
+                "absent": [
+                ],
+                "abstain": [
+                ],
+                "recused": [
+                ]
+            },
+            "votes": [
+                {
+                    "vote": "aye",
+                    "member": "Asam Sheikh",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Aurelio Mattucci",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Bridgett Lewis",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "George K. Chen",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jeremy Gerson",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Jon Kaji",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                },
+                {
+                    "vote": "aye",
+                    "member": "Sharon Kalani",
+                    "source": {
+                        "url": "https://torrance.granicus.com/player/clip/14758?view_id=8&redirect=true",
+                        "kind": "transcript"
+                    }
+                }
+            ],
+            "counts": {
+                "no": 0,
+                "aye": 7,
+                "blank": 0,
+                "absent": 0,
+                "abstain": 0,
+                "recused": 0
+            },
+            "number": 2,
+            "outcome": "approved",
+            "moved_by": "Sharon Kalani",
+            "seconded_by": "Bridgett Lewis",
+            "motion_class": "substantive",
+            "record_conflict_note": null
+        }
+    ],
+    "section": "HEARINGS",
+    "identifiers": [
+    ],
+    "item_number": "9A",
+    "same_number": [
+    ],
+    "section_kind": "hearing",
+    "closed_session": false,
+    "redirected_from": "torrance-ca/city-council/2026-07-14/9z"
+}
