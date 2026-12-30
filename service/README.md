@@ -89,7 +89,8 @@ The free plans also have quotas:
   Error 1027 until midnight UTC.
 - **Neon Free:** 100 CU-hours of compute and 5 GB of public network transfer per
   project per month. When either runs out, Neon suspends the database until the
-  next billing period. Search stops, and so do direct logins and publishing.
+  next billing period or an upgrade. Search stops, and so do direct logins and
+  publishing.
 
 Neon's paid plans can have a spending limit.
 

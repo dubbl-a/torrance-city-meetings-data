@@ -79,6 +79,14 @@ describe('GET /v1/search', () => {
     expect(asked).toHaveLength(0);
   });
 
+  it('refuses a name sent twice, so that neither value is dropped', async () => {
+    const asked = fakeDatabase(search);
+    const response = await ask('/v1/search?q=a&since=2024-01-01&since=2023-01-01');
+    expect(response.status).toBe(400);
+    expect((await errorOf(response)).message).toBe('Send each name once.');
+    expect(asked).toHaveLength(0);
+  });
+
   it('ignores the utm_ names that AI apps add to links', async () => {
     const asked = fakeDatabase(search);
     expect((await ask('/v1/search?q=a&utm_source=chatgpt.com')).status).toBe(200);
@@ -273,12 +281,13 @@ describe('the home page and robots.txt', () => {
     expect(page).not.toContain('\u2014');
   });
 
-  it('gives https addresses to a request over plain http, because the page may be cached for others', async () => {
-    const page = await (await exports.default.fetch('http://record.example.test/')).text();
+  it.each(['http://record.example.test/', 'http://record.example.test:8080/', 'https://record.example.test:8443/'])('gives the plain https address whatever the request used, because the page may be cached for others (%s)', async (asked) => {
+    const page = await (await exports.default.fetch(asked)).text();
     expect(page).toContain('https://record.example.test/mcp');
     expect(page).toContain('https://record.example.test/v1/search?q=');
     expect(page).toContain('https://record.example.test/v1/decisions/');
     expect(page).not.toContain('http://record.example.test');
+    expect(page).not.toContain('record.example.test:');
   });
 
   it.each(['http://localhost:4321', 'http://127.0.0.1:4321', 'http://[::1]:4321'])('keeps plain http on this machine (%s)', async (home) => {

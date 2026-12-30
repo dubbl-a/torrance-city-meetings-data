@@ -58,6 +58,7 @@ async function web(request: Request, url: URL, route: string, env: Env): Promise
   if (route === '/v1/search') {
     // AI apps add utm_ names to the links they show.
     const sent = [...url.searchParams].filter(([name]) => !name.startsWith('utm_'));
+    if (new Set(sent.map(([name]) => name)).size < sent.length) throw new Problem(400, 'Send each name once.');
     const { limit, ...search } = check(webSearchInput, Object.fromEntries(sent));
     const { results, ...rest } = await findDecisions(env.DATABASE_URL, search, limit);
     return { response: Response.json({ decisions: results, ...rest, known_gaps: KNOWN_GAPS }), results: results.length };
@@ -92,10 +93,11 @@ async function mcp(request: Request, url: URL, env: Env): Promise<Answer> {
   return { response, results };
 }
 
-// The start of every address the answers give. A page made for a plain http
-// request can be cached and served to others, so only this machine keeps http.
+// The start of every address the answers give. A page made for one request can be
+// cached and served to others, so it takes the host name and never the scheme or
+// the port. Only this machine keeps those.
 function publicOrigin(url: URL): string {
-  return THIS_MACHINE.includes(url.hostname) ? url.origin : `https://${url.host}`;
+  return THIS_MACHINE.includes(url.hostname) ? url.origin : `https://${url.hostname}`;
 }
 
 // The address first, so that one busy address does not use up everyone's share.
