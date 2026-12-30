@@ -37,7 +37,7 @@ These are the two ways to get a confidently wrong number out of this dataset.
 **A raw motion count is misleading.** Around a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally mixes these with decisions. Filter on `motion_class`
-and state the denominator you used. 115 motions carry no `motion_verb` at all,
+and state the denominator you used. 118 motions carry no `motion_verb` at all,
 mostly because the clerk typed the staff recommendation where the verb belongs;
 inferring "approve" for those would put words in the council's mouth, so they
 stay NULL and need their own decision in your denominator.
@@ -123,7 +123,7 @@ is reachable only through the words in the title.
 | `motion_text`, `moved_by`, `seconded_by` | Verbatim clerk strings. These are the evidence. |
 | `moved_by_member_id`, `seconded_by_member_id` | The resolved members. Derived, and rebuilt on each publish. |
 | `moved_by_person_id`, `seconded_by_person_id` | The same people by `person_id`, which can change. |
-| `motion_verb` | The verb matched against a known list, longest first. NULL on 115 motions, mostly where the clerk typed the recommendation where the verb goes. |
+| `motion_verb` | The verb matched against a known list, longest first. NULL on 118 motions, mostly where the clerk typed the recommendation where the verb goes. |
 | `motion_class` | procedural or substantive, derived from the verb. USABLE, not certified: it is an editorial grouping, and it is the filter a published count needs. |
 | `outcome` | approved or declined, as the clerk recorded it. NULL on one motion, where the record gives none. |
 | `video_offset_seconds` | Where the motion sits in the recording. |
@@ -132,8 +132,8 @@ is reachable only through the words in the title.
 | `record_source` | `granicus`, or `approved_minutes` for a motion written from the minutes because the index lacks it. The second kind has no video offset and no vote panel. |
 | `panel_artifact_id` | The archived MetaViewer vote panel this motion's vote rows came from. NULL when no panel was served. |
 | `panel_status` | `complete`: Granicus served the whole panel. `partial`: the panel came from an HTTP 500 body that stopped rendering at a recusal or abstention row, so the panel lacks that member's row and the cited artifact's `http_status` is 500; on a transcribed meeting the Clerk's announcement can supply the missing row (`votes.vote_value_source = 'transcript'`). `none`: no panel was served; any vote rows on this motion were named by the minutes. |
-| `vote_gap_reason`, `vote_gap_detail`, `vote_gap_source_artifact_id` | Why a value on this motion is blank, where a reason is recorded, the refusing check's own line, and the document it read. A statement about this dataset, not about the council. Cleared when a value lands. |
-| `record_conflict_note`, `record_conflict_artifact_ids` | Set where the approved minutes disagree with another record of this vote, or do not add up: what each record states, and which documents they are. |
+| `vote_gap_reason`, `vote_gap_detail`, `vote_gap_source_artifact_id` | Why a value on this motion is blank, where a reason is recorded: a code, one fixed sentence for that code, and the document that was read, where there was one. A statement about this dataset, not about the council. Cleared when a value lands. |
+| `record_conflict_note`, `record_conflict_artifact_ids` | Set where the city's records of this vote differ, or one does not add up: what each states, and which documents they are. |
 
 ## `meetings.votes`
 
@@ -145,7 +145,7 @@ is reachable only through the words in the title.
 | `vote_value` | aye, no, absent, abstain, recused, or NULL where this dataset has no value. |
 | `vote_value_source` | Which record supplied the value: `action_minutes`, `approved_minutes`, `transcript`, or NULL where none did. |
 | `member_id`, `person_id` | The resolved member. Save the first: the second can change. |
-| `source_artifact_id` | The archived document the value was read from, a foreign key into `artifacts`. Never NULL beside a non-NULL `vote_value`; the laptop refuses to publish a value that cites nothing. The artifact kind matches the source: `action_minutes` cites a `minutes_pdf`, `approved_minutes` an `approved_minutes_pdf`, `transcript` an `asr_envelope`. |
+| `source_artifact_id` | The archived document the value was read from, a foreign key into `artifacts`. Never NULL beside a non-NULL `vote_value`; a value that cites nothing stops the publish. The artifact kind matches the source: `action_minutes` cites a `minutes_pdf`, `approved_minutes` an `approved_minutes_pdf`, `transcript` an `asr_envelope` or the motion's own `vote_clip_<id>`. |
 
 ## `meetings.members`
 
@@ -181,18 +181,18 @@ traced to the bytes it was read from.
 | Field | Meaning |
 | --- | --- |
 | `artifact_id`, `meeting_id` | Primary key, and the meeting the document belongs to, if one. |
-| `artifact_kind` | What kind of document: the meeting index, an agenda PDF, action or approved minutes, a vote panel. |
+| `artifact_kind` | What kind of document: the meeting index, an agenda PDF, action or approved minutes, a vote panel, a transcript or a clip of the recording. |
 | `source_url`, `sha256`, `byte_size`, `content_type`, `http_status` | Where it came from and exactly what came back. The URL is part of the identity alongside the hash, because two URLs can return identical bytes. |
 | `fetched_at`, `pruned_at` | When it was fetched, and when the maintainer's archived copy was deleted, if it was. |
 | `superseded_by` | Points at the artifact that replaced this one. A source that changed between fetches becomes a new row with the old one marked, rather than a silent overwrite. |
 | `derived_from_artifact_id`, `produced_by` | For a file made from another one: the artifact it was made from, and the tool that made it. |
 
-A `vote_panel_<id>` row with `http_status` 500 is not a failed fetch: it is the
-partial panel Granicus returns when its renderer crashes on a recusal row, and
-the motion citing it carries `panel_status = 'partial'`. An `asr_envelope` row
-has a `local:` rather than `https:` `source_url`: it is the maintainer's own
-transcription of the archived recording (the meeting's `video_mp4` row); its
-sha256 hashes the exact bytes every `transcript` value was read from.
+A `vote_panel_<id>` row with `http_status` 500 is the partial panel Granicus
+returns when its renderer crashes on a recusal row; its motion carries
+`panel_status = 'partial'`. An `asr_envelope` is the maintainer's transcription of
+the recording, so its `source_url` starts with `local:`. A `vote_clip_<id>` is one to
+two minutes of sound around the motion with that `granicus_meta_id`. Every
+`transcript` value was read from one of these, whose `sha256` covers those bytes.
 
 The archived files themselves are not published. The ledger is, so a claim can
 be checked against the city's own copy at the recorded URL.
@@ -237,7 +237,7 @@ One row per vote row, beside the three documents behind it, each as
 
 | Prefix | The document |
 | --- | --- |
-| `source_*` | What the value was read from: the minutes PDF or the ASR envelope. NULL beside a NULL `vote_value`, never beside a value. |
+| `source_*` | What the value was read from: the minutes PDF, the ASR envelope or the vote clip. NULL beside a NULL `vote_value`, never beside a value. |
 | `panel_*` | The MetaViewer vote panel the member list came from. `panel_http_status` is 500 for a partial panel. |
 | `structure_*` | The Granicus index the motion was parsed from. |
 | `source_video_url` | The recording behind a `transcript` value. NULL for a value read from minutes. |

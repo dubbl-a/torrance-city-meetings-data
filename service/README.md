@@ -59,7 +59,16 @@ npm run deploy
 ```
 
 This runs the type check and the tests first. Merging does not deploy. Afterwards,
-open the home page and try both example addresses on it.
+open the home page and try both example addresses on it. Then time it:
+
+```bash
+npm run time -- https://the-address
+```
+
+That sends about 120 requests in a minute. It stops at the first one that fails,
+and it fails if fewer than 95 of 100 searches come back within half a second. The
+answers stay in the cache for five minutes, so wait that long before running it
+again.
 
 ## Roll back
 
