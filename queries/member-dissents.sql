@@ -12,7 +12,7 @@
 -- announcement. A dissent that no source published is not in these rows at all,
 -- so this is a floor on the member's dissents, not a complete list.
 
-WITH params AS (SELECT 'Asam Muhammad Sheikh'::text AS member)
+WITH params AS (SELECT 'Asam Sheikh'::text AS member)
 SELECT v.meeting_date,
        v.item_number,
        v.vote_value,

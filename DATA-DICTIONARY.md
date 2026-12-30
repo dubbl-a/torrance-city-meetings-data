@@ -147,7 +147,7 @@ Identity only, by design. No email, no phone, no address, no voter linkage.
 | Field | Meaning |
 | --- | --- |
 | `person_id` | Primary key, stable across the corpus. |
-| `canonical_name` | The person's name. Use this to follow a member across a change of office. |
+| `canonical_name`, `name_source_url` | The name the member uses in office, as the City prints it beside their council title, and the City page or agenda that prints it. Use the name to follow a member across a change of office. |
 | `clerk_labels` | Every label the clerk has used for them. |
 
 ## `meetings.seats`

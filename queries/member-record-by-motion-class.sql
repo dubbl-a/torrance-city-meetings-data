@@ -10,7 +10,7 @@
 -- with a NULL motion_class have no verb the parser recognized and are shown
 -- separately rather than folded into either class.
 
-WITH params AS (SELECT 'George K Chen'::text AS member)
+WITH params AS (SELECT 'George K. Chen'::text AS member)
 SELECT coalesce(mo.motion_class, '(no verb parsed)') AS motion_class,
        count(*) FILTER (WHERE v.vote_value = 'aye')     AS aye,
        count(*) FILTER (WHERE v.vote_value = 'no')      AS no,
