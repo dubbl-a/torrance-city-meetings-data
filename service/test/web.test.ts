@@ -79,6 +79,12 @@ describe('GET /v1/search', () => {
     expect(asked).toHaveLength(0);
   });
 
+  it('ignores the utm_ names that AI apps add to links', async () => {
+    const asked = fakeDatabase(search);
+    expect((await ask('/v1/search?q=a&utm_source=chatgpt.com')).status).toBe(200);
+    expect(asked).toHaveLength(1);
+  });
+
   it('accepts the largest input it says it accepts', async () => {
     fakeDatabase(search);
     const words = 'a'.repeat(500);

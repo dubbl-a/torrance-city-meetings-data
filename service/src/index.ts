@@ -56,7 +56,9 @@ async function web(request: Request, url: URL, route: string, env: Env): Promise
 
   if (!(await withinLimits(request, env))) throw new Problem(429, TOO_MANY);
   if (route === '/v1/search') {
-    const { limit, ...search } = check(webSearchInput, Object.fromEntries(url.searchParams));
+    // AI apps add utm_ names to the links they show.
+    const sent = [...url.searchParams].filter(([name]) => !name.startsWith('utm_'));
+    const { limit, ...search } = check(webSearchInput, Object.fromEntries(sent));
     const { results, ...rest } = await findDecisions(env.DATABASE_URL, search, limit);
     return { response: Response.json({ decisions: results, ...rest, known_gaps: KNOWN_GAPS }), results: results.length };
   }
