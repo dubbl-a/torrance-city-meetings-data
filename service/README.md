@@ -82,5 +82,16 @@ each of its locations. So 1,000 a minute is the limit in one location, not
 worldwide. AI apps send many people's requests from a few addresses, so don't
 lower the first one.
 
+The free plans also have quotas:
+
+- **Cloudflare Workers Free:** 100,000 requests a day, shared by every Worker in
+  the account. Answers from the cache count too. Past it, Cloudflare answers with
+  Error 1027 until midnight UTC.
+- **Neon Free:** 100 CU-hours of compute and 5 GB of public network transfer per
+  project per month. When either runs out, Neon suspends the database until the
+  next billing period. Search stops, and so do direct logins and publishing.
+
+Neon's paid plans can have a spending limit.
+
 The log holds one line per request: route, status, milliseconds and number of
 results. It never holds the question, the id or the caller's address.

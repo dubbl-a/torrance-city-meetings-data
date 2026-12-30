@@ -67,6 +67,18 @@ describe('GET /v1/search', () => {
     expect(asked).toHaveLength(0);
   });
 
+  it.each([
+    ['from=2024-01-01', '"from" is not a name that works here'],
+    ['query=b', '"query" is not a name that works here'],
+    ['from=2024-01-01&to=2024-12-31', '"from", "to" are not names that work here'],
+  ])('refuses a name it does not know, so that no filter is dropped (%s)', async (extra, named) => {
+    const asked = fakeDatabase(search);
+    const response = await ask(`/v1/search?q=a&${extra}`);
+    expect(response.status).toBe(400);
+    expect((await errorOf(response)).message).toBe(`${named}. The names that work are q, key_words, since, until, limit.`);
+    expect(asked).toHaveLength(0);
+  });
+
   it('accepts the largest input it says it accepts', async () => {
     fakeDatabase(search);
     const words = 'a'.repeat(500);
@@ -92,6 +104,13 @@ describe('GET /v1/decisions/<id>', () => {
       expect(asked[0]?.params).toEqual(['torrance-ca/city-council/2024-09-24/9a']);
     },
   );
+
+  it('ignores query parameters, which AI apps add to links', async () => {
+    const asked = fakeDatabase(decision(fiveMotions));
+    const response = await ask('/v1/decisions/torrance-ca/city-council/2024-09-24/9a?utm_source=chatgpt.com');
+    expect(response.status).toBe(200);
+    expect(asked[0]?.params).toEqual(['torrance-ca/city-council/2024-09-24/9a']);
+  });
 
   it('returns the item a merged id now belongs to', async () => {
     fakeDatabase(decision(merged));
@@ -152,6 +171,7 @@ describe('when the database fails', () => {
 
   it.each([
     ['57014', 503],
+    ['53000', 503],
     ['42883', 500],
   ])('never repeats a query that Postgres refused (%s)', async (code, status) => {
     const asked = fakeDatabase(refused(code, 'secret detail'));
@@ -230,6 +250,8 @@ describe('the home page and robots.txt', () => {
       'Claude',
       'ChatGPT',
       'Codex',
+      'User-Agent',
+      'error 1010',
       'does not cover',
       'no value for that member',
       "city's minutes may still say",
@@ -243,6 +265,18 @@ describe('the home page and robots.txt', () => {
     }
     expect(page).not.toMatch(/record does not say|City Clerk's published record/);
     expect(page).not.toContain('\u2014');
+  });
+
+  it('gives https addresses to a request over plain http, because the page may be cached for others', async () => {
+    const page = await (await exports.default.fetch('http://record.example.test/')).text();
+    expect(page).toContain('https://record.example.test/mcp');
+    expect(page).toContain('https://record.example.test/v1/search?q=');
+    expect(page).toContain('https://record.example.test/v1/decisions/');
+    expect(page).not.toContain('http://record.example.test');
+  });
+
+  it.each(['http://localhost:4321', 'http://127.0.0.1:4321', 'http://[::1]:4321'])('keeps plain http on this machine (%s)', async (home) => {
+    expect(await (await exports.default.fetch(`${home}/`)).text()).toContain(`${home}/mcp`);
   });
 
   it('lets crawlers read the home page and nothing else', async () => {

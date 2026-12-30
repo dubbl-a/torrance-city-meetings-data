@@ -14,6 +14,9 @@ export class Problem extends Error {
 
 export const FAILED = 'Something went wrong here. Try again, and report it if it keeps happening.';
 
+const UNAVAILABLE =
+  'The database is not available. Try again in a few seconds. If that keeps failing, it may have reached a monthly limit, and will stay off until that resets.';
+
 // Longer than the login's own 5 second limit on a query, plus a few seconds for
 // a sleeping database to wake.
 const TIME_LIMIT_MS = 10_000;
@@ -60,9 +63,10 @@ async function ask<Row>(address: string, query: string, params: unknown[]): Prom
       return await once();
     }
   } catch (error) {
-    // 57014: Postgres stopped the query at its own time limit.
-    if (neverConnected(error) || ranOutOfTime(error) || (error instanceof NeonDbError && error.code === '57014')) {
-      throw new Problem(503, 'The database did not answer. Try again in a few seconds.');
+    // 57014: Postgres stopped the query at its own time limit. 53000: a quota of
+    // the Neon plan is used up, which can last until the next billing period.
+    if (neverConnected(error) || ranOutOfTime(error) || (error instanceof NeonDbError && ['57014', '53000'].includes(error.code ?? ''))) {
+      throw new Problem(503, UNAVAILABLE);
     }
     throw error;
   }

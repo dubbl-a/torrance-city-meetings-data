@@ -42,7 +42,7 @@ Topic-specific rules load only when a matching path is open. Grep
 | --- | --- | --- |
 | `.claude/rules/house/docs.md` | `CLAUDE.md`, `README.md`, `CHANGELOG.md`, `DATA-DICTIONARY.md`, `.claude/rules/**` | anchoring claims, file budgets, the docs gate |
 | `.claude/rules/house/github.md` | `.github/**`, `.githooks/**` | workflows, issue templates, git hooks, the Actions budget |
-| `.claude/rules/house/engineering.md` | `scripts/**` | the small amount of vendored tooling |
+| `.claude/rules/house/engineering.md` | `scripts/**`, `service/src/**` | the small amount of vendored tooling and the search service |
 | `.claude/rules/house/claude-code.md` | `.claude/**`, `CLAUDE.md` | rule-file conventions |
 | `.claude/rules/house/claude-code-sessions.md` | `.claude/**`, `CLAUDE.md` | how sessions and subagents are run |
 | `.claude/rules/house/claude-code-hooks.md` | `.claude/settings*.json` | hooks and committed settings |

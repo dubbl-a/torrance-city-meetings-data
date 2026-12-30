@@ -14,6 +14,7 @@ const TOO_LARGE = 'The request is too large. Send 32 KB or less.';
 const ONE_MESSAGE = 'Send one message per request. A JSON array of messages is not accepted.';
 const TOO_MANY = 'Too many requests. Wait a minute, then try again.';
 const DECISIONS = '/v1/decisions/';
+const THIS_MACHINE = ['localhost', '127.0.0.1', '[::1]'];
 
 export default {
   async fetch(request, env): Promise<Response> {
@@ -50,13 +51,12 @@ async function web(request: Request, url: URL, route: string, env: Env): Promise
   }
   if (Number(request.headers.get('content-length')) > LARGEST_BODY) throw new Problem(413, TOO_LARGE);
   if (request.method !== 'GET' && request.method !== 'HEAD') throw new Problem(405, 'Send a GET request.');
-  if (route === '/') return { response: new Response(homePage(url.origin), { headers: { 'content-type': 'text/html; charset=utf-8' } }) };
+  if (route === '/') return { response: new Response(homePage(publicOrigin(url)), { headers: { 'content-type': 'text/html; charset=utf-8' } }) };
   if (route === '/robots.txt') return { response: new Response(ROBOTS) };
 
   if (!(await withinLimits(request, env))) throw new Problem(429, TOO_MANY);
   if (route === '/v1/search') {
-    const { q, ...others } = Object.fromEntries(url.searchParams);
-    const { limit, ...search } = check(webSearchInput, { ...others, query: q });
+    const { limit, ...search } = check(webSearchInput, Object.fromEntries(url.searchParams));
     const { results, ...rest } = await findDecisions(env.DATABASE_URL, search, limit);
     return { response: Response.json({ decisions: results, ...rest, known_gaps: KNOWN_GAPS }), results: results.length };
   }
@@ -84,10 +84,16 @@ async function mcp(request: Request, url: URL, env: Env): Promise<Answer> {
   let results = 0;
   const response = await serveMcp(request, message, {
     database: env.DATABASE_URL,
-    origin: url.origin,
+    origin: publicOrigin(url),
     counted: (found) => (results += found),
   });
   return { response, results };
+}
+
+// The start of every address the answers give. A page made for a plain http
+// request can be cached and served to others, so only this machine keeps http.
+function publicOrigin(url: URL): string {
+  return THIS_MACHINE.includes(url.hostname) ? url.origin : `https://${url.host}`;
 }
 
 // The address first, so that one busy address does not use up everyone's share.
@@ -118,7 +124,8 @@ function networkOf(address: string): string {
 function check<Schema extends z.ZodType>(schema: Schema, input: unknown): z.output<Schema> {
   const checked = schema.safeParse(input);
   if (checked.success) return checked.data;
-  const problems = checked.error.issues.map(({ path, message }) => `${path[0] === 'query' ? 'q' : String(path[0])}: ${message}`);
+  // A problem with the names themselves has no path.
+  const problems = checked.error.issues.map(({ path, message }) => (path.length ? `${String(path[0])}: ${message}` : message));
   throw new Problem(400, `${problems.join('. ')}.`);
 }
 

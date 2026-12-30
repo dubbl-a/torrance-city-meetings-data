@@ -34,7 +34,7 @@
       "path": ".claude/rules/house/engineering.md",
       "module": "engineering",
       "source": "modules/engineering/rules/engineering.md",
-      "bodySha256": "15c82062a6fe1581822dc0fb1409cc89af81303e6b8284dae6e2e7ae94c9a994"
+      "bodySha256": "5e6494bf84b5e1b10aabc2e976755bd0c15784a18eb85e74ed6a5302efa05ecd"
     },
     {
       "path": "scripts/house/is-main.mjs",
@@ -264,7 +264,9 @@
       "default": "on",
       "rules": 1,
       "config": {
-        "codeGlobs": [],
+        "codeGlobs": [
+          "service/src/**"
+        ],
         "gateGlobs": [],
         "codeRoots": [
           "scripts/**",
@@ -280,7 +282,8 @@
       "globs": [
         "scripts/**",
         "src/**",
-        "lib/**"
+        "lib/**",
+        "service/src/**"
       ]
     },
     "evals": {

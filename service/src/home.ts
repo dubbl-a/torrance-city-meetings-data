@@ -37,6 +37,7 @@ code { overflow-wrap: anywhere; }
 
 <h2>Use it from a program</h2>
 <p>Both addresses return JSON.</p>
+<p>Have your program send a <code>User-Agent</code> header with its own name, because Python's built-in one is blocked with error 1010 before the request gets here.</p>
 <ul>
 <li>Search: <a href="${search.replaceAll('&', '&amp;')}"><code>${search.replaceAll('&', '&amp;')}</code></a></li>
 <li>One decision: <a href="${decision}"><code>${decision}</code></a></li>

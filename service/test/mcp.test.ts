@@ -27,13 +27,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function connect(era: Era = 'current') {
+async function connect(era: Era = 'current', home = HOME) {
   const client = new Client(
     { name: 'test', version: '1' },
     era === 'current' ? { versionNegotiation: { mode: { pin: '2026-07-28' } } } : {},
   );
   await client.connect(
-    new StreamableHTTPClientTransport(new URL(`${HOME}/mcp`), {
+    new StreamableHTTPClientTransport(new URL(`${home}/mcp`), {
       fetch: (url, init) => exports.default.fetch(String(url), init as RequestInit),
     }),
   );
@@ -182,6 +182,18 @@ describe('search results', () => {
     expect(results[0]).toMatchObject({ matched_by: 'words', rank: 1, meeting: pickleball.results[0]?.meeting });
   });
 
+  it('give https addresses to a request over plain http', async () => {
+    const [first] = pickleball.results;
+    const links = { video: null, agenda: null, source: null };
+    fakeDatabase(row({ answer: { ...pickleball, results: [{ ...first, links }] } }), row({ decision: fiveMotions, about: dates }));
+    const client = await connect('current', 'http://record.example.test');
+    const found = await client.callTool({ name: 'search', arguments: { query: 'pickleball' } });
+    const { results } = found.structuredContent as { results: { url: string }[] };
+    expect(results[0]?.url).toBe(`https://record.example.test/v1/decisions/${first?.id}`);
+    const one = await client.callTool({ name: 'fetch', arguments: { id: fiveMotions.id } });
+    expect((one.structuredContent as Fetched).metadata.json_url).toBe(`https://record.example.test/v1/decisions/${fiveMotions.id}`);
+  });
+
   it('still say so when nothing matched', async () => {
     fakeDatabase(row({ answer: nothing }));
     const result = await call('search', { query: 'zzzqqx' });
@@ -287,6 +299,17 @@ describe('a tool that cannot answer', () => {
     const result = await call(name, args);
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain(hint);
+    expect(asked).toHaveLength(0);
+  });
+
+  it.each([
+    ['search', { query: 'a', from: '2024-01-01' }, '"from" is not a name that works here. The names that work are query, key_words, since, until'],
+    ['fetch', { id: 'a', utm_source: 'x' }, '"utm_source" is not a name that works here. The names that work are id'],
+  ])('refuses a name that %s does not know, and lists the ones that work', async (name, args, message) => {
+    const asked = fakeDatabase(row({ answer: pickleball }));
+    const result = await call(name, args);
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toContain(message);
     expect(asked).toHaveLength(0);
   });
 
