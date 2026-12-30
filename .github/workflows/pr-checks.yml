@@ -1,14 +1,16 @@
 name: pr-checks
 # Target wall time under one minute, so the feedback loop beats a local run.
 #
-# This repo holds documentation, a generated schema file and SQL. There is no
-# package manifest, no build and no test suite, so the gate is the house checker
-# plus a secret scan of the history, which .githooks/pre-commit.d/25-secret-content
-# relies on when it cannot run.
+# Outside service/ this repo holds documentation, a generated schema file and SQL,
+# with no build and no tests. Its gate is the house checker plus a secret scan of
+# the history, which .githooks/pre-commit.d/25-secret-content relies on when it
+# cannot run. service/ has its own job.
 #
 # Deliberately NOT gated here:
 #   - the queries in queries/, which need the reader credential. They are run by
 #     hand against the live database before a change to one is merged.
+#   - service/test/real-data.test.ts, which needs a database. It skips itself
+#     here, and service/README.md says how to run it.
 on:
   pull_request:
   workflow_dispatch:
@@ -32,3 +34,16 @@ jobs:
         with: { node-version: 22 }
       - run: node .house/check.mjs
       - run: node scripts/house/scan-dist-secrets.mjs --history --rev=HEAD
+  service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run: { working-directory: service }
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
