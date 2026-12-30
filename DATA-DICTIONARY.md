@@ -42,10 +42,9 @@ mostly because the clerk typed the staff recommendation where the verb belongs;
 inferring "approve" for those would put words in the council's mouth, so they
 stay NULL and need their own decision in your denominator.
 
-**A NULL `vote_value` is not a no and not an absence.** A row in `votes` means
-the vote panel, or the minutes where there is no panel, recorded the member on
-that motion. NULL means this dataset has no value for that member; the city's own
-minutes may still say. `absent` is a published value and a different fact. Any percentage over votes must say whether
+**A NULL `vote_value` is not a no and not an absence.** NULL means this dataset
+has no value for that member on that motion; the city's own minutes may still
+say. `absent` is a published value and a different fact. Any percentage over votes must say whether
 its denominator is all rows or only rows with a published value.
 
 ## `meetings.bodies`
@@ -65,7 +64,7 @@ The registry every other table scopes to. One row today.
 
 | Field | Meaning |
 | --- | --- |
-| `permanent_id` | The id to save and cite. NULL until the day after the meeting. A meeting that was not a regular one also carries its kind, as in `2026-12-08-closed-session-only`. |
+| `permanent_id` | The id to save and cite. NULL until the first publish after the meeting. A meeting that was not a regular one also carries its kind, as in `2026-12-08-closed-session-only`. |
 | `meeting_id` | Surrogate key, which can change between publishes. Vendor ids are attributes, because Torrance already moved agendas from Granicus to PrimeGov once. |
 | `body_slug` | Which body met. Scope lives in this column rather than in table names. |
 | `title`, `meeting_kind` | The name the city gave the meeting, and its kind: regular, special, closed-session-only or adjourned. Granicus does not qualify meeting names and PrimeGov does, so the more specific reading wins. |
@@ -99,18 +98,18 @@ Items form nested chapters rather than a flat list.
 
 ## `meetings.item_identifiers`
 
-Ordinance, resolution, case, RFP, parcel and street-address values pulled out of the
-clerk's agenda title. It exists so that a lookup for a specific ordinance
+Ordinance, resolution, case, RFP, parcel and street-address values read from the
+agenda. It exists so that a lookup for a specific ordinance
 resolves by exact match, rather than by similarity, which would happily return
 Ordinance 3956 for a search for Ordinance 3955.
 
 | Field | Meaning |
 | --- | --- |
-| `identifier_id`, `agenda_item_id` | Primary key, and the item whose title or agenda text it came from. |
+| `identifier_id`, `agenda_item_id` | Primary key, and the item it belongs to. |
 | `id_type` | ordinance, resolution, case, rfp, apn or address. |
 | `canonical_value` | The normalized form to match on. |
-| `display_value` | How the clerk wrote it in the title. |
-| `record_source` | Which document's text it was read from, which can differ from the item's own. |
+| `display_value` | How the agenda prints it. |
+| `record_source` | `granicus` for one read from the item's title, `agenda_pdf` for one read from the printed agenda. It can differ from the item's own. |
 
 Only a minority of agenda items carry an identifier at all. Most of the record
 is reachable only through the words in the title.

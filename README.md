@@ -19,7 +19,7 @@ Eleven tables and two views, all in the `meetings` schema.
 - `meetings`: one row per meeting, with its date, kind, and video link.
 - `agenda_items`: the clerk's agenda, in order, nested into chapters.
 - `item_identifiers`: ordinance, resolution, case, RFP, parcel and address numbers
-  pulled out of agenda titles so they can be looked up exactly.
+  read from the agenda, so they can be looked up exactly.
 - `motions`: what was moved, by whom, seconded by whom, and the outcome, plus
   the archived index and vote panel it was read from.
 - `votes`: one row per member per motion, with the vote value where a source
@@ -221,12 +221,11 @@ SELECT extract(year FROM m.meeting_date)::int AS year,
 
 Five things will give you a wrong answer if you skip them.
 
-**A blank `vote_value` is not a no, and not an absence.** A row in `votes` means
-the vote panel, or the minutes where there is no panel, recorded the member on
-that motion. NULL in `vote_value` means this dataset has no value for that member.
-`absent` is a different thing: it is a published value, stating that the member
-was not there. Never count NULL rows into an aye total, and state your
-denominator as rows with a published value.
+**A blank `vote_value` is not a no, and not an absence.** NULL in `vote_value`
+means this dataset has no value for that member on that motion. `absent` is a
+different thing: it is a published value, stating that the member was not there.
+Never count NULL rows into an aye total, and state your denominator as rows with
+a published value.
 
 **`vote_value_source` is not decoration.** A value from `approved_minutes` was
 ratified by the Clerk and Mayor. A value from `action_minutes` came from a
