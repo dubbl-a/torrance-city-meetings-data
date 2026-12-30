@@ -113,9 +113,6 @@
           ".github/**",
           ".githooks/**",
           ".env.example"
-        ],
-        "worktreeRebuildableFolders": [
-          ".cloudflare"
         ]
       }
     },
@@ -176,7 +173,7 @@
   ],
   "ratchet": {
     "README.md": 315,
-    "DATA-DICTIONARY.md": 244,
+    "DATA-DICTIONARY.md": 250,
     "coload:bytes": 32142
   },
   "ratchetRaises": [
@@ -204,8 +201,8 @@
     {
       "path": "DATA-DICTIONARY.md",
       "from": 227,
-      "to": 244,
-      "why": "permanent ids: a row on each table that carries one, the member ids beside the person ids, and a section for the new id_redirects table",
+      "to": 250,
+      "why": "permanent ids: a row on each table that carries one, the member ids beside the person ids, and a section for the new id_redirects table, and the 15 columns that had no entry",
       "decided": "2026-12-29"
     }
   ]

@@ -1,7 +1,7 @@
 -- Every motion on a given ordinance, resolution, case or address number.
 --
 -- Answers: what did the council do about Resolution 2026-66, and when? Edit the
--- params row. id_type is one of ordinance, resolution, case, apn or address;
+-- params row. id_type is one of ordinance, resolution, case, rfp, apn or address;
 -- canonical_value is the normalized form the parser stored, and display_value
 -- is how the clerk wrote it in the agenda title.
 --

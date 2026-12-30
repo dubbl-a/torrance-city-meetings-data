@@ -3,7 +3,7 @@
 -- Answers: which decisions did this member vote against, abstain on, or recuse
 -- themselves from, and what were they about? Edit the params row; the values
 -- that work are in meetings.members.canonical_name. This reads meetings.v_votes,
--- the one view, which joins vote to motion to agenda item to meeting.
+-- the view that joins vote to motion to agenda item to meeting.
 --
 -- Caveat: vote_value_source says which record the value came from, and the
 -- three sources are not equally settled: approved_minutes are ratified by the

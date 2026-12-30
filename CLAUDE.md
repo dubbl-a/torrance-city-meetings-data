@@ -28,8 +28,9 @@ memory; re-run the count before changing one.
 
 ## Stack
 
-No stack. Markdown, SQL and a GitHub issue template. There is no package
-manifest, no build and no test suite, which is why `check:docs` and
+Markdown, SQL and a GitHub issue template, plus the search service, which has its
+own README in `service/`. Outside that folder there is no package manifest, no
+build and no test suite, which is why `check:docs` and
 `check:house` are not wired as npm scripts here: run `node .house/check.mjs`
 directly.
 

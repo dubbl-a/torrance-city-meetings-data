@@ -21,6 +21,8 @@ publication.
 ### Updated
 
 - Three `record_conflict_note` texts are reworded. The votes are unchanged.
+- The data dictionary now covers every column, and a few sentences that
+  overstated how many motions are adjournments are corrected.
 
 ### Removed
 

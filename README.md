@@ -18,7 +18,7 @@ Eleven tables and two views, all in the `meetings` schema.
 - `bodies`: the city bodies covered. One row today, the City Council.
 - `meetings`: one row per meeting, with its date, kind, and video link.
 - `agenda_items`: the clerk's agenda, in order, nested into chapters.
-- `item_identifiers`: ordinance, resolution, case, parcel and address numbers
+- `item_identifiers`: ordinance, resolution, case, RFP, parcel and address numbers
   pulled out of agenda titles so they can be looked up exactly.
 - `motions`: what was moved, by whom, seconded by whom, and the outcome, plus
   the archived index and vote panel it was read from.
@@ -145,8 +145,8 @@ dbGetQuery(con, "SELECT count(*) FROM meetings.motions")
 Save `permanent_id` and `member_id`, never the numeric ids. A permanent id names
 one meeting that has taken place, such as `torrance-ca/city-council/2026-07-21`,
 or one of its agenda items, such as `torrance-ca/city-council/2026-07-21/8a`. It
-never moves to anything else, even if the item is renumbered, so read
-`item_number` for the number. `id_redirects` lists items merged or withdrawn.
+never moves to anything else, even if the item is renumbered. Copy ids, do not
+build them: some have a suffix. `id_redirects` lists items merged or withdrawn.
 
 The numeric ids only join the tables to each other, and any of them can change in
 the next publish. Motions and votes have no permanent id: cite the agenda item.
@@ -222,8 +222,8 @@ SELECT extract(year FROM m.meeting_date)::int AS year,
 Five things will give you a wrong answer if you skip them.
 
 **A blank `vote_value` is not a no, and not an absence.** A row in `votes` means
-the member was recorded on that motion's vote panel. NULL in `vote_value` means
-this dataset has no value for that member. The city's own minutes may still say.
+the vote panel, or the minutes where there is no panel, recorded the member on
+that motion. NULL in `vote_value` means this dataset has no value for that member.
 `absent` is a different thing: it is a published value, stating that the member
 was not there. Never count NULL rows into an aye total, and state your
 denominator as rows with a published value.
@@ -237,7 +237,7 @@ so carry the column through into anything you publish.
 
 **A raw motion count is misleading.** Roughly a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
-hearing. An unfiltered tally mostly counts adjournments. Filter on
+hearing. An unfiltered tally mixes these with decisions. Filter on
 `motion_class`, and say which filter you used. A further 115 motions have no verb
 the parser recognized, mostly because the clerk typed the staff recommendation
 where the verb goes; those are NULL rather than guessed at, and they need their own

@@ -7,8 +7,7 @@
 -- Caveat: a motion whose vote values were never published cannot be counted as
 -- split or as unanimous, so the denominator here is motions with at least one
 -- published value, not all motions. The "no_published_values" column is the
--- rest, and it is large for 2026, where the only source is the clerk's spoken
--- announcement on the meetings that have been transcribed.
+-- rest.
 
 SELECT extract(year FROM m.meeting_date)::int         AS year,
        count(*) FILTER (WHERE v.published > 0

@@ -4,10 +4,9 @@
 -- batch rather than as its own item? section_kind is the clerk's own agenda
 -- section, collapsed to consent, hearing, administrative and so on.
 --
--- Caveat: this filters to motion_class = 'substantive' on purpose. An
--- unfiltered motion count is mostly adjournments and waivers of further
--- reading, so any share computed over all motions moves with how many times
--- the council adjourned. Motions the clerk filed under no agenda item have no
+-- Caveat: this filters to motion_class = 'substantive' on purpose. About a
+-- third of all motions are procedural, such as adjourning, so any share
+-- computed over all motions moves with how many times the council adjourned. Motions the clerk filed under no agenda item have no
 -- section and are excluded from both sides of the ratio.
 
 SELECT extract(year FROM m.meeting_date)::int AS year,
