@@ -37,7 +37,7 @@ These are the two ways to get a confidently wrong number out of this dataset.
 **A raw motion count is misleading.** Around a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally mixes these with decisions. Filter on `motion_class`
-and state the denominator you used. 115 motions carry no `motion_verb` at all,
+and state the denominator you used. 118 motions carry no `motion_verb` at all,
 mostly because the clerk typed the staff recommendation where the verb belongs;
 inferring "approve" for those would put words in the council's mouth, so they
 stay NULL and need their own decision in your denominator.
@@ -123,7 +123,7 @@ is reachable only through the words in the title.
 | `motion_text`, `moved_by`, `seconded_by` | Verbatim clerk strings. These are the evidence. |
 | `moved_by_member_id`, `seconded_by_member_id` | The resolved members. Derived, and rebuilt on each publish. |
 | `moved_by_person_id`, `seconded_by_person_id` | The same people by `person_id`, which can change. |
-| `motion_verb` | The verb matched against a known list, longest first. NULL on 115 motions, mostly where the clerk typed the recommendation where the verb goes. |
+| `motion_verb` | The verb matched against a known list, longest first. NULL on 118 motions, mostly where the clerk typed the recommendation where the verb goes. |
 | `motion_class` | procedural or substantive, derived from the verb. USABLE, not certified: it is an editorial grouping, and it is the filter a published count needs. |
 | `outcome` | approved or declined, as the clerk recorded it. NULL on one motion, where the record gives none. |
 | `video_offset_seconds` | Where the motion sits in the recording. |
@@ -132,8 +132,8 @@ is reachable only through the words in the title.
 | `record_source` | `granicus`, or `approved_minutes` for a motion written from the minutes because the index lacks it. The second kind has no video offset and no vote panel. |
 | `panel_artifact_id` | The archived MetaViewer vote panel this motion's vote rows came from. NULL when no panel was served. |
 | `panel_status` | `complete`: Granicus served the whole panel. `partial`: the panel came from an HTTP 500 body that stopped rendering at a recusal or abstention row, so the panel lacks that member's row and the cited artifact's `http_status` is 500; on a transcribed meeting the Clerk's announcement can supply the missing row (`votes.vote_value_source = 'transcript'`). `none`: no panel was served; any vote rows on this motion were named by the minutes. |
-| `vote_gap_reason`, `vote_gap_detail`, `vote_gap_source_artifact_id` | Why a value on this motion is blank, where a reason is recorded, the refusing check's own line, and the document it read. A statement about this dataset, not about the council. Cleared when a value lands. |
-| `record_conflict_note`, `record_conflict_artifact_ids` | Set where the approved minutes disagree with another record of this vote, or do not add up: what each record states, and which documents they are. |
+| `vote_gap_reason`, `vote_gap_detail`, `vote_gap_source_artifact_id` | Why a value on this motion is blank, where a reason is recorded: a code, one fixed sentence for that code, and the document that was read, where there was one. A statement about this dataset, not about the council. Cleared when a value lands. |
+| `record_conflict_note`, `record_conflict_artifact_ids` | Set where the city's records of this vote differ, or one does not add up: what each states, and which documents they are. |
 
 ## `meetings.votes`
 

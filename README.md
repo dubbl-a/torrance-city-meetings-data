@@ -46,12 +46,12 @@ spoke at a meeting do not appear here at all.
 ## Coverage and freshness
 
 134 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,291
-agenda items, 1,513 motions, 10,469 vote rows, 1,096 item identifiers, 14
-members, 16 seats and 2,407 provenance records. Of the 10,469 vote rows, 10,158
-carry a published vote value and 311 do not. Counts are as of 2026-12-29.
+agenda items, 1,520 motions, 10,520 vote rows, 1,096 item identifiers, 14
+members, 16 seats and 2,407 provenance records. Of the 10,520 vote rows, 10,223
+carry a published vote value and 297 do not. Counts are as of 2026-12-29.
 
-Blank votes by year: 7.5% in 2022, 0.3% in 2023, none in 2024, 6.6% in 2025 and
-2.7% in 2026. To compare years, filter on `vote_value IS NOT NULL` and state the
+Blank votes by year: 7.5% in 2022, 0.2% in 2023, none in 2024, 6.3% in 2025 and
+2.3% in 2026. To compare years, filter on `vote_value IS NOT NULL` and state the
 share left out.
 
 The maintainer republishes after each meeting cycle. To see when your copy was
@@ -85,7 +85,7 @@ on more than one record, but each value names the single record it came from.
 | --- | --- | --- |
 | `action_minutes` | 2022-10-11 to 2024-11-19 | PrimeGov ACTION Minutes, which describe themselves as provisional on their own first page |
 | `approved_minutes` | 2022-06-14 onward | Minutes ratified by the City Clerk and Mayor, from Laserfiche |
-| `transcript` | 2024-03-12 onward | The City Clerk's spoken announcement of the result, on meetings that have been transcribed |
+| `transcript` | 2024-04-09 onward | The City Clerk's spoken announcement of the result, on meetings that have been transcribed |
 | none | all windows | The member was recorded and no value could be published. `motions.vote_gap_reason` gives the reason where one is recorded |
 
 A value is written automatically only when the announced or minuted outcome
@@ -237,7 +237,7 @@ so carry the column through into anything you publish.
 **A raw motion count is misleading.** Roughly a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally mixes these with decisions. Filter on
-`motion_class`, and say which filter you used. A further 115 motions have no verb
+`motion_class`, and say which filter you used. A further 118 motions have no verb
 the parser recognized, mostly because the clerk typed the staff recommendation
 where the verb goes; those are NULL rather than guessed at, and they need their own
 decision in your denominator.
@@ -266,21 +266,21 @@ the list of meetings is built from, has no entry for them.
 
 For four others (2022-07-26, 2023-04-25, 2024-07-02 and 2024-07-30) the index
 holds captions instead of an agenda, so their motions and votes come from the
-approved minutes, marked `record_source = 'approved_minutes'`.
+approved minutes, marked `record_source = 'approved_minutes'`. So do five motions
+the index left out, one on 2023-04-11 and four on 2023-12-19.
 
 Vote values lag the meeting. Minutes are ratified weeks later, so recent
 meetings arrive with `vote_value` blank and fill in on a later publish.
 
-43 motions have a partial vote panel because of the Granicus recusal crash
-described under "How to read the votes correctly". None of the 43 has a blank
-value today. Another 67 have no panel. `motions.panel_status` marks each.
+43 motions have a partial vote panel, for the reason given above. None of them has
+a blank value today. Another 74 have no panel. `motions.panel_status` marks each.
 
-On five motions the approved minutes disagree with another record of the vote, or
-do not add up. `motions.record_conflict_note` says what each record states.
+On 36 motions the city's records differ, most often on who moved or seconded, or
+one does not add up. `motions.record_conflict_note` says what each states.
 
 Nobody has compared every vote in the approved minutes with this data. A vote can
-be missing, under the wrong item, or here twice, so check one that matters against
-the city's minutes.
+be missing, as some taken in closed session are (2023-10-24 is one), under the
+wrong item, or here twice, so check one that matters against the city's minutes.
 
 Coverage is the City Council only. Commissions and committees are planned, which
 is why `bodies` holds a single row. Where two council recordings share a date and

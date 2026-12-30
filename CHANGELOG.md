@@ -3,6 +3,37 @@
 Notable changes to this dataset and its documentation. Dates are the date of
 publication.
 
+## 2026-12-29, third publish
+
+### Corrected
+
+- Nine motions the city's video index left out are now here with their votes,
+  read from the approved minutes: 2023-04-11 item 9F, 2023-04-25 items 8A and 8G,
+  four on 2023-12-19 item 9B, and 2024-07-02 items 8C and 8F.
+- Two votes had been stored twice, 2025-05-06 item 10C and 2026-06-09 item 6D. The
+  copies, motions 6812 and 7693, are gone.
+- Three motions sat under the wrong item: 2025-05-06 item 10C, the adjournment of
+  2025-11-04 (item 14) and 2026-06-09 item 6D.
+- 14 blank votes are filled, on 2025-05-06 item 10C and 2026-06-09 item 6C.
+  Councilmember Gerson now has a row, absent, on two votes of 2026-12-15 that
+  lacked one, items 8E and 14.
+- The motion on 2022-08-31 item 5B now carries what the council voted on, which was
+  to reconsider item 5A.
+
+That makes 10,223 vote rows with a published value and 297 without.
+
+### Added
+
+- `record_conflict_note` on 31 more motions, mostly where the video index and the
+  approved minutes name a different mover or seconder.
+
+### Updated
+
+- `vote_gap_detail` is now one fixed sentence for each reason. It used to carry a
+  program's own note, which could be wrong about what a city document says.
+- 58 votes now cite the minutes in place of another record. Their values are
+  unchanged.
+
 ## 2026-12-29, second publish
 
 ### Added
