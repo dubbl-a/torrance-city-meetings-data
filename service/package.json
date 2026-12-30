@@ -10,6 +10,7 @@
     "build": "cf build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "time": "node scripts/time-questions.ts",
     "deploy": "npm run typecheck && npm test && cf deploy"
   },
   "dependencies": {
