@@ -64,7 +64,7 @@ The registry every other table scopes to. One row today.
 
 | Field | Meaning |
 | --- | --- |
-| `permanent_id` | The id to save and cite. NULL until the first publish after the meeting. A meeting that was not a regular one also carries its kind, as in `2026-12-08-closed-session-only`. |
+| `permanent_id` | The id to save and cite. NULL until the first publish on a later day than the meeting. A meeting that was not a regular one also carries its kind, as in `2026-12-08-closed-session-only`. |
 | `meeting_id` | Surrogate key, which can change between publishes. Vendor ids are attributes, because Torrance already moved agendas from Granicus to PrimeGov once. |
 | `body_slug` | Which body met. Scope lives in this column rather than in table names. |
 | `title`, `meeting_kind` | The name the city gave the meeting, and its kind: regular, special, closed-session-only or adjourned. Granicus does not qualify meeting names and PrimeGov does, so the more specific reading wins. |
