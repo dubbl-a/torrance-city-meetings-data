@@ -7,7 +7,7 @@ const REPOSITORY = 'https://github.com/dubbl-a/torrance-city-meetings-data';
 export const ROBOTS = 'User-agent: *\nAllow: /$\nDisallow: /\n';
 
 export function homePage(origin: string): string {
-  const search = `${origin}/v1/search?q=short-term+rentals&key_words=short-term+rental+vacation+rental+ordinance`;
+  const search = `${origin}/v1/search?q=pickleball&key_words=pickleball+courts+parks+recreation+facilities`;
   const decision = `${origin}/v1/decisions/torrance-ca/city-council/2024-09-24/9a`;
   return `<!doctype html>
 <html lang="en">
@@ -33,7 +33,7 @@ code { overflow-wrap: anywhere; }
 <li><strong>ChatGPT:</strong> under Plugins, choose Add custom MCP server, paste the address, and choose no authentication.</li>
 <li><strong>Codex:</strong> run <code>codex mcp add torrance-council --url ${origin}/mcp</code></li>
 </ul>
-<p>Then ask a question, such as "What has the Torrance council decided about short-term rentals?"</p>
+<p>Then ask a question, such as "What has the Torrance council decided about pickleball?"</p>
 
 <h2>Use it from a program</h2>
 <p>Both addresses return JSON.</p>
@@ -42,7 +42,7 @@ code { overflow-wrap: anywhere; }
 <li>Search: <a href="${search.replaceAll('&', '&amp;')}"><code>${search.replaceAll('&', '&amp;')}</code></a></li>
 <li>One decision: <a href="${decision}"><code>${decision}</code></a></li>
 </ul>
-<p>Search also takes <code>since</code> and <code>until</code> (YYYY-MM-DD) and <code>limit</code> (1 to 25).</p>
+<p>Search also takes <code>since</code> and <code>until</code> (YYYY-MM-DD) and <code>limit</code> (1 to 25). It returns the closest matches there are, so when the record has nothing on a subject, all of them are about something else.</p>
 
 <h2>What the record does not cover</h2>
 <ul>
