@@ -138,6 +138,10 @@ function account(decision: Decision, about: Found): string {
     .join('\n');
 }
 
+// Minutes are named as the record names them. "transcript" alone would not say
+// what it is a transcript of, or that a machine wrote it.
+const TRANSCRIPT = "machine transcript of the clerk's announcement on the recording";
+
 // The motion's own words come before its outcome: "approved" can mean that a
 // motion to deny was approved.
 function motionLines(motion: Decision['motions'][number]) {
@@ -155,8 +159,10 @@ function motionLines(motion: Decision['motions'][number]) {
     motion.record_conflict_note && `record_conflict_note: ${motion.record_conflict_note}`,
     `Votes: ${counts.map(([vote, count]) => `${count} ${vote}`).join(', ') || 'the record lists none'}`,
     ...motion.votes.map(({ member, vote, source }) => {
-      const from = [source?.kind, source?.url].filter(Boolean).join(', ');
-      return `- ${member}: ${vote ?? 'blank, the record does not say how this member voted'}${from && ` (${from})`}`;
+      const from = [source?.kind === 'transcript' ? TRANSCRIPT : source?.kind, source?.url].filter(Boolean).join(', ');
+      return `- ${member}: ${vote ?? 'blank, this record has no value for this member'}${from && ` (${from})`}`;
     }),
+    motion.votes.some(({ vote }) => vote === null) &&
+      "A blank is not a no or an absence. The city's minutes may still say how the member voted.",
   ];
 }

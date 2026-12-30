@@ -13,9 +13,10 @@ How to read the results:
 - since and until filter by meeting date. They are the only way to filter by date: a date written in query or key_words does not.
 - An item with no motion of its own may still have been decided, for example along with the consent calendar. Read its notes before you say what happened.
 - outcome is what happened to the motion, not to the request. "approved" can mean that a motion to deny was approved, so read the motion's text.
-- A blank vote is not a no or an absence. The record does not say how that member voted.
+- A blank vote is not a no or an absence. It means this record has no value for that member. The city's minutes may still say how that member voted.
 - A count that is not shown is zero. Anything else that is not shown is empty in the record.
-- The record is the city clerk's. It does not cover what was said at the meeting.
+- Most votes were read from the city's minutes. Some, mostly recent, were read from a machine transcript of the clerk's announcement on the recording, which can be wrong. fetch names the source of every vote.
+- The record does not cover what else was said at the meeting.
 
 Use fetch with a result's id to get every member's vote and its source.`;
 
@@ -23,7 +24,9 @@ const FETCH = `Get one decision of the City Council of Torrance, California in f
 
 text is a readable account of the whole decision: the meeting, the item, every motion with its own text and outcome, every member's vote and the source it was read from, the notes, and links to the video and the agenda.
 
-Read a motion's text together with its outcome: "approved" can mean that a motion to deny was approved. A blank vote is not a no or an absence. If the id was merged into another item, you get that item, and metadata.redirected_from holds the id you sent.`;
+Read a motion's text together with its outcome: "approved" can mean that a motion to deny was approved. If the id was merged into another item, you get that item, and metadata.redirected_from holds the id you sent.
+
+Most votes were read from the city's minutes. Some, mostly recent, were read from a machine transcript of the clerk's announcement on the recording, which can be wrong. A blank vote is not a no or an absence. It means this record has no value for that member. The city's minutes may still say how that member voted.`;
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 

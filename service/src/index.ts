@@ -11,6 +11,7 @@ type Answer = { response: Response; results?: number };
 
 const LARGEST_BODY = 32 * 1024;
 const TOO_LARGE = 'The request is too large. Send 32 KB or less.';
+const ONE_MESSAGE = 'Send one message per request. A JSON array of messages is not accepted.';
 const TOO_MANY = 'Too many requests. Wait a minute, then try again.';
 const DECISIONS = '/v1/decisions/';
 
@@ -52,7 +53,7 @@ async function web(request: Request, url: URL, route: string, env: Env): Promise
   if (route === '/') return { response: new Response(homePage(url.origin), { headers: { 'content-type': 'text/html; charset=utf-8' } }) };
   if (route === '/robots.txt') return { response: new Response(ROBOTS) };
 
-  if (!(await withinLimits(request, env, 1))) throw new Problem(429, TOO_MANY);
+  if (!(await withinLimits(request, env))) throw new Problem(429, TOO_MANY);
   if (route === '/v1/search') {
     const { q, ...others } = Object.fromEntries(url.searchParams);
     const { limit, ...search } = check(webSearchInput, { ...others, query: q });
@@ -76,9 +77,10 @@ async function mcp(request: Request, url: URL, env: Env): Promise<Answer> {
   } catch {
     return { response: mcpError(400, -32700, 'Send the request as JSON.') };
   }
-  // A 2025 client may put many calls in one request. Each one counts.
-  const calls = Array.isArray(message) ? Math.max(message.length, 1) : 1;
-  if (!(await withinLimits(request, env, calls))) return { response: mcpError(429, -32000, TOO_MANY) };
+  // MCP dropped batches in its 2025-06-18 revision. One would count as a single
+  // request against the limits, however many calls it held.
+  if (Array.isArray(message)) return { response: mcpError(400, -32600, ONE_MESSAGE) };
+  if (!(await withinLimits(request, env))) return { response: mcpError(429, -32000, TOO_MANY) };
   let results = 0;
   const response = await serveMcp(request, message, {
     database: env.DATABASE_URL,
@@ -89,10 +91,28 @@ async function mcp(request: Request, url: URL, env: Env): Promise<Answer> {
 }
 
 // The address first, so that one busy address does not use up everyone's share.
-async function withinLimits(request: Request, env: Env, delta: number): Promise<boolean> {
-  const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  if (!(await env.PER_ADDRESS.limit({ key: address, delta })).success) return false;
-  return (await env.OVERALL.limit({ key: 'everyone', delta })).success;
+async function withinLimits(request: Request, env: Env): Promise<boolean> {
+  const key = networkOf(request.headers.get('cf-connecting-ip') ?? 'unknown');
+  if (!(await env.PER_ADDRESS.limit({ key })).success) return false;
+  return (await env.OVERALL.limit({ key: 'everyone' })).success;
+}
+
+// One customer usually holds a whole IPv6 /64, the first four groups, so all of
+// it shares one limit. An IPv4 address stands alone, also when written as IPv6.
+function networkOf(address: string): string {
+  if (!address.includes(':')) return address;
+  // URL writes every form of an address one way: lower case, no leading zeros,
+  // an IPv4 part as two groups, and the longest run of zeros as "::".
+  const [start = '', end = ''] = new URL(`http://[${address}]`).hostname.slice(1, -1).split('::');
+  const [first, last] = [start, end].map((part) => part.split(':').filter(Boolean)) as [string[], string[]];
+  const groups = [...first, ...Array<string>(8 - first.length - last.length).fill('0'), ...last];
+  const network = groups.slice(0, 4).join(':');
+  if (network !== '0:0:0:0' || groups[4] !== '0' || groups[5] !== 'ffff') return network;
+  return groups
+    .slice(6)
+    .map((group) => parseInt(group, 16))
+    .flatMap((group) => [group >> 8, group & 255])
+    .join('.');
 }
 
 function check<Schema extends z.ZodType>(schema: Schema, input: unknown): z.output<Schema> {

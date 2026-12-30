@@ -22,7 +22,8 @@ code { overflow-wrap: anywhere; }
 </head>
 <body>
 <h1>Torrance City Council decisions</h1>
-<p>Search what the City Council of Torrance, California decided from June 2022 on: agenda items, motions, and how each member voted. It comes from the City Clerk's published record. It is free and needs no account. It returns records and does not write answers.</p>
+<p>Search what the City Council of Torrance, California decided from June 2022 on: agenda items, motions, and how each member voted. It is free and needs no account. It returns records and does not write answers.</p>
+<p>Most votes were read from the city's minutes. Some, mostly recent, were read from a machine transcript of the clerk's announcement on the recording, which can be wrong. Each decision names the source of every vote.</p>
 
 <h2>Connect an AI app</h2>
 <p>Give the app this address:</p>
@@ -44,10 +45,10 @@ code { overflow-wrap: anywhere; }
 
 <h2>What the record does not cover</h2>
 <ul>
-<li>What anyone said at a meeting.</li>
+<li>What else was said at a meeting.</li>
 <li>City commissions and committees.</li>
 <li>Anything before June 2022.</li>
-<li>Some votes. A blank vote means the record does not say how that member voted. It is not a no or an absence. Votes from recent meetings are often filled in weeks later.</li>
+<li>Some votes. A blank vote is not a no or an absence. It means this record has no value for that member. The city's minutes may still say how that member voted. Votes from recent meetings are often filled in weeks later.</li>
 </ul>
 <p>The <a href="${KNOWN_GAPS}">known gaps</a> are listed with the data.</p>
 

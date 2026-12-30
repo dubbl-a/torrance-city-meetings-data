@@ -231,11 +231,17 @@ describe('the home page and robots.txt', () => {
       'ChatGPT',
       'Codex',
       'does not cover',
+      'no value for that member',
+      "city's minutes may still say",
+      'not a no or an absence',
+      'machine transcript',
+      'can be wrong',
       GAPS,
       'https://github.com/dubbl-a/torrance-city-meetings-data/issues',
     ]) {
       expect(page).toContain(part);
     }
+    expect(page).not.toMatch(/record does not say|City Clerk's published record/);
     expect(page).not.toContain('\u2014');
   });
 

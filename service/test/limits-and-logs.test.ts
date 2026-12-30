@@ -23,6 +23,12 @@ const callTool = (name: string, args: unknown) => ({
   params: { name, arguments: args },
 });
 
+const PING = { jsonrpc: '2.0', id: 1, method: 'ping' };
+const useUp = async (address: string) => {
+  const statuses = await Promise.all(Array.from({ length: 120 }, async () => (await post(address, PING)).status));
+  return [...new Set(statuses)];
+};
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -90,11 +96,43 @@ describe('the limits', () => {
     expect((await from('192.0.2.2', '/v1/search?q=a')).status).toBe(200);
   });
 
-  it('count every call in a request that holds many', async () => {
-    const many = Array.from({ length: 100 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'ping' }));
-    expect((await post('192.0.2.3', many)).status).toBe(200);
-    expect((await post('192.0.2.3', many)).status).toBe(200);
-    expect((await post('192.0.2.3', many)).status).toBe(429);
+  it('are not touched by a request that holds many messages, which is refused', async () => {
+    const asked = fakeDatabase(row({ answer: pickleball }));
+    const search = callTool('search', { query: 'a' });
+    for (const many of [Array.from({ length: 16_000 }, () => 1), [search, search], [search], []]) {
+      const refusal = await post('192.0.2.3', many);
+      expect(refusal.status).toBe(400);
+      expect(await refusal.json()).toMatchObject({
+        jsonrpc: '2.0',
+        error: { code: -32600, message: expect.stringContaining('one message per request') },
+        id: null,
+      });
+    }
+    expect(asked).toHaveLength(0);
+    // Everyone's share is whole, and so is this address's own.
+    expect((await post('192.0.2.4', PING)).status).toBe(200);
+    expect(await useUp('192.0.2.3')).toEqual([200]);
+    expect((await post('192.0.2.3', PING)).status).toBe(429);
+  });
+
+  it('are shared by the addresses of one IPv6 network, however they are written', async () => {
+    await useUp('2001:db8::1');
+    for (const same of ['2001:db8::2', '2001:DB8:0:0:ffff::', '2001:0db8:0000:0000:0000:0000:0000:0003', '2001:db8::192.0.2.1']) {
+      expect((await post(same, PING)).status, same).toBe(429);
+    }
+    for (const other of ['2001:db8:0:1::1', '2001:db8:1::1', '::1']) {
+      expect((await post(other, PING)).status, other).toBe(200);
+    }
+  });
+
+  it('keep IPv4 addresses apart, also when they are written as IPv6', async () => {
+    await useUp('203.0.113.1');
+    for (const same of ['203.0.113.1', '::ffff:203.0.113.1', '::ffff:cb00:7101']) {
+      expect((await post(same, PING)).status, same).toBe(429);
+    }
+    for (const other of ['203.0.113.2', '::ffff:203.0.113.3']) {
+      expect((await post(other, PING)).status, other).toBe(200);
+    }
   });
 
   it('stop everybody after 1,000 requests a minute', async () => {

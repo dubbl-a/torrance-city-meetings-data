@@ -68,12 +68,12 @@ Deployments. Open the menu beside the last good version and choose Rollback.
 
 | What | Limit |
 | --- | --- |
-| Requests from one address | 120 a minute |
+| Requests from one IPv4 address, or one IPv6 /64 network | 120 a minute |
 | Requests from everyone | 1,000 a minute |
 | Question and key words | 500 characters each |
 | Id | 200 characters |
 | Results | 10, or up to 25 with `limit` on the web address |
-| Request body | 32 KB |
+| Request body | 32 KB, and one message per MCP request |
 | Waiting for the database | 10 seconds, with one retry if the connection failed |
 | Kept by caches | 5 minutes for a successful GET |
 

@@ -101,6 +101,20 @@ describe.each<Era>(['current', '2025'])('a %s client', (era) => {
   });
 });
 
+describe('the descriptions', () => {
+  it('say what a blank vote is and where votes come from', async () => {
+    const { tools } = await (await connect()).listTools();
+    for (const { name, description } of tools) {
+      expect(description, name).toContain('not a no or an absence');
+      expect(description, name).toContain('has no value for that member');
+      expect(description, name).toContain("city's minutes may still say");
+      expect(description, name).toContain('machine transcript');
+      expect(description, name).toContain('can be wrong');
+      expect(description, name).not.toMatch(/record does not say|record is the city clerk's/);
+    }
+  });
+});
+
 describe('the search description', () => {
   it('says everything a model needs to read the results correctly', async () => {
     const { tools } = await (await connect()).listTools();
@@ -117,7 +131,7 @@ describe('the search description', () => {
       'may still have been decided',
       'notes',
       'not shown is zero',
-      'does not cover what was said',
+      'does not cover what else was said',
       'Use fetch',
     ]) {
       expect(description).toContain(part);
@@ -215,9 +229,23 @@ describe('a fetched decision', () => {
   it('shows a blank vote as blank', async () => {
     const { text } = await fetched(blankVotes);
     for (const { member } of blankVotes.motions[0]?.votes ?? []) {
-      expect(text).toContain(`- ${member}: blank, the record does not say how this member voted`);
+      expect(text).toContain(`- ${member}: blank, this record has no value for this member`);
     }
+    expect(text).toContain("A blank is not a no or an absence. The city's minutes may still say how the member voted.");
     expect(text).toContain('Votes: 7 blank');
+  });
+
+  it('explains blanks only where there are some', async () => {
+    expect((await fetched(fiveMotions)).text).not.toContain('A blank is');
+  });
+
+  it('says when a vote was read from a transcript of the recording', async () => {
+    const { text } = await fetched(merged);
+    const [vote] = merged.motions[0]?.votes ?? [];
+    expect(text).toContain(
+      `- ${vote?.member}: ${vote?.vote} (machine transcript of the clerk's announcement on the recording, ${vote?.source.url})`,
+    );
+    expect(text).not.toContain('(transcript,');
   });
 
   it('keeps every note and the disagreement in the record', async () => {
