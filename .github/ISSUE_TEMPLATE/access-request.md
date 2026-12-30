@@ -11,4 +11,4 @@ Tell the maintainer, briefly:
 - **What you plan to do with the data** (a sentence is enough)
 - **How to reach you privately** for the connection string (an email address, or say "reply here and I will email you"). The credential is never posted in the issue.
 
-Access is read-only, free, and not gated on the purpose. The role can SELECT from the `meetings` schema and nothing else.
+Access is read-only, free, and not gated on the purpose. The role can read the `meetings` schema and search it, and cannot write.

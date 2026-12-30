@@ -3,6 +3,22 @@
 Notable changes to this dataset and its documentation. Dates are the date of
 publication.
 
+## 2026-12-30
+
+### Added
+
+- The shared login can search the decisions by subject, with
+  `search.find_decisions` and `search.get_decision`. `queries/search-decisions.sql`
+  shows how.
+
+### Corrected
+
+- `schema.sql` is the layout the `meetings` schema has today. The copy here was
+  older than the permanent ids, `member_id` and the comments that explain each
+  column. It also stopped with an error on an ordinary Postgres server, because
+  its last lines set up the shared login. Those lines are gone. The search
+  functions are not in it: they are only in the live database.
+
 ## 2026-12-29, fifth publish
 
 ### Corrected

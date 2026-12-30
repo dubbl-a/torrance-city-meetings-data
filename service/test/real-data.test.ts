@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, inject, it } from 'vitest';
 const HOME = 'https://record.example.test';
 const QUESTIONS: [query: string, keyWords?: string, since?: string, until?: string][] = [
   ['Where can I play pickleball?', 'pickleball courts parks recreation facilities'],
-  ['Can I put my house on Airbnb?', 'short-term rental vacation rental home sharing ordinance'],
+  ['Can I sell food I cook at home?', 'microenterprise home kitchen operations MEHKO cottage food permit ordinance'],
   ['What is the city doing about airport noise?', 'airport noise aircraft touch and go landing fees leaded fuel'],
   ['Did they raise the sewer rates?', 'sewer rate increase wastewater charges public hearing'],
   ['Who runs the 4th of July show?', 'fourth of july fireworks drone show community event', '2025-01-01'],

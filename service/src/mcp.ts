@@ -6,10 +6,10 @@ import { decisionInput, searchInput } from './input.ts';
 
 const SEARCH = `Search what the City Council of Torrance, California decided, from June 2022 on: agenda items, the motions made on them, and how members voted.
 
-Always send key_words as well as query. Without them the right item is often missed: in a test of 51 questions, a right result was in the first five for 45 with key words and for 38 without. Write 5 to 13 words that name the subject the way an official agenda would, and include synonyms. For "Can I put my house on Airbnb?" send "short-term rental vacation rental home sharing ordinance".
+Always send key_words as well as query. Without them the right item is often missed: in a test of 51 questions, a right result was in the first five for 45 with key words and for 38 without. Write 5 to 13 words that name the subject the way an official agenda would, and include synonyms. For "Can I sell food I cook at home?" send "microenterprise home kitchen operations MEHKO cottage food permit ordinance".
 
 How to read the results:
-- Results are agenda items, best match first.
+- Results are agenda items, best match first. They are the closest matches there are, so every one of them can be about something else. If none is about the subject, say that no decision on it was found in this record.
 - since and until filter by meeting date. They are the only way to filter by date: a date written in query or key_words does not.
 - An item with no motion of its own may still have been decided, for example along with the consent calendar. Read its notes before you say what happened.
 - outcome is what happened to the motion, not to the request. "approved" can mean that a motion to deny was approved, so read the motion's text.
