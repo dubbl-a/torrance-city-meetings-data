@@ -24,7 +24,7 @@ Ten tables and two views, all in the `meetings` schema.
   the archived index and vote panel it was read from.
 - `votes`: one row per member per motion, with the vote value where a source
   published one, and the archived document that value was read from.
-- `members`: the people the clerk's labels resolve to. Name only.
+- `members`: who the clerk's labels resolve to, under the name used in office.
 - `seats`: who held which seat, between which dates, and on what authority.
 - `artifacts`: the provenance ledger. One row per source document fetched, with
   its URL, its sha256 and when it was retrieved.
@@ -37,25 +37,26 @@ Ten tables and two views, all in the `meetings` schema.
 
 No transcripts and no speech of any kind. No speaker attribution. No contact
 details, no email addresses, no addresses of private individuals, and no voter
-records. Members appear as a name and an id and nothing else, because knowing
-that "Councilmember Sheikh" and person 5745 are the same person is all a reader
-of a voting record needs. Residents who spoke at a meeting do not appear here at
-all.
+records. Members appear as a name, the city document it was read from and an id,
+and nothing else, because knowing that "Councilmember Sheikh" and person 5745
+are the same person is all a reader of a voting record needs. Residents who
+spoke at a meeting do not appear here at all.
 
 ## Coverage and freshness
 
 142 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,327
-agenda items, 1,513 motions, 10,437 vote rows, 1,108 item identifiers, 14
-members, 16 seats and 2,410 provenance records. Of the 10,437 vote rows, 9,611
-carry a published vote value and 826 do not. Counts are as of 2026-12-23.
+agenda items, 1,513 motions, 10,469 vote rows, 1,108 item identifiers, 14
+members, 16 seats and 2,416 provenance records. Of the 10,469 vote rows, 10,158
+carry a published vote value and 311 do not. Counts are as of 2026-12-29.
+
+Blank votes by year: 7.5% in 2022, 0.3% in 2023, none in 2024, 6.6% in 2025 and
+2.7% in 2026. To compare years, filter on `vote_value IS NOT NULL` and state the
+share left out.
 
 The maintainer republishes after each meeting cycle. To see when your copy was
 last written and what landed in it, read `meetings.publish_runs`, which has one
 row per applied run with a per-table JSON breakdown of source, upserted and
-pruned row counts. `queries/freshness.sql` prints it. Publishing is not the same
-as the record being complete: approved minutes are ratified weeks after the
-meeting they describe, so the most recent meetings routinely arrive with their
-vote values still unpublished.
+pruned row counts. `queries/freshness.sql` prints it.
 
 ## Where the data comes from
 
@@ -86,22 +87,19 @@ on more than one record, but each value names the single record it came from.
 | `transcript` | 2024-03-12 onward | The City Clerk's spoken announcement of the result, on meetings that have been transcribed |
 | none | all windows | The member was recorded and no value could be published. `motions.vote_gap_reason` gives the reason where one is recorded |
 
-Recovery refuses more than it accepts. A value is written only when the
-announced or minuted outcome matches the clerk's own index, every name resolves,
-every named member is on that motion's own panel, and any stated tally is
-arithmetically consistent with the attendance the same document states, with
-one exception: on a `partial` panel the member the Clerk announces as recused or
-abstaining is the missing row, written from the transcript. Where
-those do not reconcile, nothing is written and the value stays blank. Refusing
-is the intended outcome, not a gap waiting to be filled in.
+A value is written automatically only when the announced or minuted outcome
+matches the clerk's own index, every name resolves, every named member is on
+that motion's own panel, and any stated tally fits the attendance the same
+document states. The one exception is a `partial` panel, where the member the
+Clerk announces as recused or abstaining is the missing row. Where those do not
+reconcile, the value stays blank until the source is read case by case.
 
 ## Getting access
 
 The dataset is read-only and the connection string is handed out on request.
 Open an issue on this repository and say briefly what you plan to do with it.
-There is no fee and no approval committee. It is distributed out of band because
-a shared credential in a public repository is a credential that gets abused, not
-because the data is restricted. The URL looks like this, with the password in:
+There is no fee. The password is not printed here because shared passwords get
+abused, not because the data is restricted. The URL looks like this:
 
 ```
 postgresql://meetings_reader:PASSWORD@ep-little-sun-ar2eiumm-pooler.c-4.us-west-2.aws.neon.tech/neondb?sslmode=require
@@ -109,7 +107,9 @@ postgresql://meetings_reader:PASSWORD@ep-little-sun-ar2eiumm-pooler.c-4.us-west-
 
 The role is `meetings_reader`. It holds SELECT on the `meetings` schema and
 nothing anywhere else, so there is no way to write, and no other schema in that
-database is visible to it.
+database is visible to it. Everyone shares this login, so at most 20 queries run
+at once and each one stops after 30 seconds. To allow longer, open a transaction
+with `SET LOCAL statement_timeout = '2min';` and run the query inside it.
 
 ## Connecting
 
@@ -181,7 +181,7 @@ one member on one date.
 
 ## Example queries
 
-Eight more are in `queries/`, each with a header saying what it answers and
+Nine more are in `queries/`, each with a header saying what it answers and
 where it can mislead you. Three to start with.
 
 Every recorded vote at one meeting:
@@ -274,8 +274,8 @@ meetings arrive with `vote_value` blank and fill in on a later publish.
 
 43 motions have a partial vote panel because of the Granicus recusal crash
 described under "How to read the votes correctly", and 67 have none, most of them
-written from the minutes; `motions.panel_status` marks each. Three of the 43
-still have a blank value.
+written from the minutes; `motions.panel_status` marks each. None of the 43
+has a blank value today.
 
 On five motions the approved minutes disagree with another record of the vote, or
 do not add up. `motions.record_conflict_note` says what each record states.

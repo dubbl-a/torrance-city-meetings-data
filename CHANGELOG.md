@@ -3,6 +3,36 @@
 Notable changes to this dataset and its documentation. Dates are the date of
 publication.
 
+## 2026-12-29
+
+### Corrected
+
+- Member names. `members.canonical_name` now holds the name each member uses in
+  office, as the City prints it. Nine of the 14 changed, for example "George K
+  Chen" to "George K. Chen". A query that filters on an old spelling returns
+  nothing until it uses the new one. Joins on `person_id` are unaffected.
+- Councilmember Gerson's vote on item 9B of the 2026-02-24 meeting is now
+  absent. It had been published as no.
+
+### Added
+
+- 467 vote values that had been blank, and 25 rows for members recorded absent,
+  on 77 motions from 2022 through 2026. The automatic reader could not match
+  these, so each was read individually from the minutes or from the City Clerk's
+  spoken announcement. That makes 10,158 vote rows with a published value and
+  311 without.
+- `members.name_source_url`, a city document that prints the member's name.
+- Vote coverage by year in the README.
+
+### Updated
+
+- The shared login now runs at most 20 queries at once and stops each one after
+  30 seconds. The README says how to allow longer.
+
+### Removed
+
+- One provenance record: a posting notice filed as the 2026-12-01 minutes.
+
 ## 2026-12-23
 
 ### Added
