@@ -46,13 +46,13 @@ spoke at a meeting do not appear here at all.
 ## Coverage and freshness
 
 134 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,291
-agenda items, 1,520 motions, 10,520 vote rows, 1,096 item identifiers, 14
-members, 16 seats and 2,407 provenance records. Of the 10,520 vote rows, 10,223
-carry a published vote value and 297 do not. Counts are as of 2026-12-29.
+agenda items, 1,520 motions, 10,525 vote rows, 1,096 item identifiers, 14
+members, 16 seats and 2,439 provenance records. Of the 10,525 vote rows, 10,498
+carry a published vote value and 27 do not. Counts are as of 2026-12-29.
 
-Blank votes by year: 7.5% in 2022, 0.2% in 2023, none in 2024, 6.3% in 2025 and
-2.3% in 2026. To compare years, filter on `vote_value IS NOT NULL` and state the
-share left out.
+The 27 blanks sit on four motions: 2022-07-12 item 6E, 2023-01-20 item 6A,
+2025-05-20 item 1 and the first vote on 2026-12-15 item 8E. The records found so
+far do not show who voted on them, or how.
 
 The maintainer republishes after each meeting cycle. To see when your copy was
 last written and what landed in it, read `meetings.publish_runs`, which has one
@@ -85,7 +85,7 @@ on more than one record, but each value names the single record it came from.
 | --- | --- | --- |
 | `action_minutes` | 2022-10-11 to 2024-11-19 | PrimeGov ACTION Minutes, which describe themselves as provisional on their own first page |
 | `approved_minutes` | 2022-06-14 onward | Minutes ratified by the City Clerk and Mayor, from Laserfiche |
-| `transcript` | 2024-04-09 onward | The City Clerk's spoken announcement of the result, on meetings that have been transcribed |
+| `transcript` | 2022-06-14 onward | The City Clerk's spoken announcement of the result, from a transcript of the meeting or a short clip of its recording |
 | none | all windows | The member was recorded and no value could be published. `motions.vote_gap_reason` gives the reason where one is recorded |
 
 A value is written automatically only when the announced or minuted outcome
@@ -229,10 +229,10 @@ a published value.
 
 **`vote_value_source` is not decoration.** A value from `approved_minutes` was
 ratified by the Clerk and Mayor. A value from `action_minutes` came from a
-document that calls itself provisional. A value from `transcript` was recovered
-from the clerk's spoken announcement and reconciled against the written record
-before being written down. They are all usable and they are not equally settled,
-so carry the column through into anything you publish.
+document that calls itself provisional. A value from `transcript` is what the
+clerk announced, as heard in the recording, and some of those meetings have no
+minutes here to compare it with. They are all usable and they are not equally
+settled, so carry the column through into anything you publish.
 
 **A raw motion count is misleading.** Roughly a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
@@ -247,9 +247,9 @@ page crashes on the row of any member who recused or abstained and returns the
 rows it had rendered under an HTTP 500. Those rows are published and the motion
 carries `panel_status = 'partial'`, citing a ledger row whose `http_status` is
 500. The missing member is never inferred: on a transcribed meeting the Clerk's
-announcement supplies the row (`vote_value_source = 'transcript'`, citing the ASR
-envelope); otherwise the minutes name them later and until then a partial-panel
-denominator is one member short. `none` means no panel was served.
+announcement supplies the row (`vote_value_source = 'transcript'`); otherwise the
+minutes name them later and until then a partial-panel denominator is one member
+short. `none` means no panel was served.
 
 **`member_name` is the clerk's label at that meeting, not a person.** It is the
 identity of the panel row, and it changes when the office changes: the same
@@ -275,12 +275,14 @@ meetings arrive with `vote_value` blank and fill in on a later publish.
 43 motions have a partial vote panel, for the reason given above. None of them has
 a blank value today. Another 74 have no panel. `motions.panel_status` marks each.
 
-On 36 motions the city's records differ, most often on who moved or seconded, or
+On 45 motions the city's records differ, most often on who moved or seconded, or
 one does not add up. `motions.record_conflict_note` says what each states.
 
 Nobody has compared every vote in the approved minutes with this data. A vote can
 be missing, as some taken in closed session are (2023-10-24 is one), under the
 wrong item, or here twice, so check one that matters against the city's minutes.
+Two rounds of voting between nominees (2022-08-31, item 5A) are not here, because
+each member named a person instead of voting aye or no.
 
 Coverage is the City Council only. Commissions and committees are planned, which
 is why `bodies` holds a single row. Where two council recordings share a date and
@@ -298,9 +300,7 @@ carry no copyright claim from this project. If you use the data, a link back to
 If a row disagrees with the city's own document, that is a bug and the
 maintainer wants to know. Open an issue using the data error template, which
 asks for the meeting date, the item number, what the source says, what the table
-says, and a link to the source. A report with those five things can be verified
-against the archived document in minutes. A report without them usually cannot
-be acted on at all.
+says, and a link to the source. With those five a report is quick to check.
 
 ## Contributing
 

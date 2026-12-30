@@ -145,7 +145,7 @@ is reachable only through the words in the title.
 | `vote_value` | aye, no, absent, abstain, recused, or NULL where this dataset has no value. |
 | `vote_value_source` | Which record supplied the value: `action_minutes`, `approved_minutes`, `transcript`, or NULL where none did. |
 | `member_id`, `person_id` | The resolved member. Save the first: the second can change. |
-| `source_artifact_id` | The archived document the value was read from, a foreign key into `artifacts`. Never NULL beside a non-NULL `vote_value`; the laptop refuses to publish a value that cites nothing. The artifact kind matches the source: `action_minutes` cites a `minutes_pdf`, `approved_minutes` an `approved_minutes_pdf`, `transcript` an `asr_envelope`. |
+| `source_artifact_id` | The archived document the value was read from, a foreign key into `artifacts`. Never NULL beside a non-NULL `vote_value`; the laptop refuses to publish a value that cites nothing. The artifact kind matches the source: `action_minutes` cites a `minutes_pdf`, `approved_minutes` an `approved_minutes_pdf`, `transcript` an `asr_envelope` or the motion's own `vote_clip_<id>`. |
 
 ## `meetings.members`
 
@@ -181,18 +181,18 @@ traced to the bytes it was read from.
 | Field | Meaning |
 | --- | --- |
 | `artifact_id`, `meeting_id` | Primary key, and the meeting the document belongs to, if one. |
-| `artifact_kind` | What kind of document: the meeting index, an agenda PDF, action or approved minutes, a vote panel. |
+| `artifact_kind` | What kind of document: the meeting index, an agenda PDF, action or approved minutes, a vote panel, a transcript or a clip of the recording. |
 | `source_url`, `sha256`, `byte_size`, `content_type`, `http_status` | Where it came from and exactly what came back. The URL is part of the identity alongside the hash, because two URLs can return identical bytes. |
 | `fetched_at`, `pruned_at` | When it was fetched, and when the maintainer's archived copy was deleted, if it was. |
 | `superseded_by` | Points at the artifact that replaced this one. A source that changed between fetches becomes a new row with the old one marked, rather than a silent overwrite. |
 | `derived_from_artifact_id`, `produced_by` | For a file made from another one: the artifact it was made from, and the tool that made it. |
 
-A `vote_panel_<id>` row with `http_status` 500 is not a failed fetch: it is the
-partial panel Granicus returns when its renderer crashes on a recusal row, and
-the motion citing it carries `panel_status = 'partial'`. An `asr_envelope` row
-has a `local:` rather than `https:` `source_url`: it is the maintainer's own
-transcription of the archived recording (the meeting's `video_mp4` row); its
-sha256 hashes the exact bytes every `transcript` value was read from.
+A `vote_panel_<id>` row with `http_status` 500 is the partial panel Granicus
+returns when its renderer crashes on a recusal row; its motion carries
+`panel_status = 'partial'`. An `asr_envelope` is the maintainer's transcription of
+the recording, so its `source_url` starts with `local:`. A `vote_clip_<id>` is about
+two minutes of sound around the motion with that `granicus_meta_id`. Every
+`transcript` value was read from one of these, whose `sha256` covers those bytes.
 
 The archived files themselves are not published. The ledger is, so a claim can
 be checked against the city's own copy at the recorded URL.
@@ -237,7 +237,7 @@ One row per vote row, beside the three documents behind it, each as
 
 | Prefix | The document |
 | --- | --- |
-| `source_*` | What the value was read from: the minutes PDF or the ASR envelope. NULL beside a NULL `vote_value`, never beside a value. |
+| `source_*` | What the value was read from: the minutes PDF, the ASR envelope or the vote clip. NULL beside a NULL `vote_value`, never beside a value. |
 | `panel_*` | The MetaViewer vote panel the member list came from. `panel_http_status` is 500 for a partial panel. |
 | `structure_*` | The Granicus index the motion was parsed from. |
 | `source_video_url` | The recording behind a `transcript` value. NULL for a value read from minutes. |

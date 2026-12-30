@@ -3,6 +3,47 @@
 Notable changes to this dataset and its documentation. Dates are the date of
 publication.
 
+## 2026-12-29, fifth publish
+
+### Corrected
+
+- The recess vote of 2026-07-14 was stored under the old council, although the new
+  one had just been sworn in. It now has the six members in office at the time.
+  Mayor Chen and Councilmembers Kaji and Mattucci no longer have a row on it.
+- Seven notes rest on a recording or on minutes that
+  `record_conflict_artifact_ids` did not list. It lists them now.
+
+### Added
+
+- `record_conflict_note` on that vote, whose minutes print 7-0, and on two votes of
+  2022-08-31 (items 5D and 6A). Councilmember Lewis had just been sworn in, and
+  neither the minutes nor the recording says whether Councilmember Lewis voted.
+
+That makes 10,525 vote rows, 10,498 of them with a published value.
+
+## 2026-12-29, fourth publish
+
+### Added
+
+- 270 blank votes are filled, on 39 motions from 2022 to 2026. They were read one
+  at a time from the City Clerk's announcement in the recording, or from the
+  approved minutes. They include all 14 motions of 2022-09-13 that were blank,
+  three of them divided: items 6F and 9F and the rent ordinance under item 10A.
+- Six absences that had no row: 2025-06-17 item 9B, 2026-11-03 item 10A,
+  2026-11-17 items 8E and 9A, 2026-12-08 item 5 and 2026-12-15 item 10A.
+- `vote_clip_<id>` rows in `artifacts`: about two minutes of sound around a vote,
+  cited where the meeting has no transcript here. `v_vote_sources` links the
+  recording for them.
+- `record_conflict_note` on six of the 39, where the approved minutes print a count
+  that does not fit the members they name.
+
+That makes 10,499 vote rows with a published value and 27 without.
+
+### Updated
+
+- `vote_gap_detail` now says in plain words what a program could not do, and makes
+  no claim about what a city document says.
+
 ## 2026-12-29, third publish
 
 ### Corrected
