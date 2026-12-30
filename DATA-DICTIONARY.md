@@ -43,10 +43,10 @@ inferring "approve" for those would put words in the council's mouth, so they
 stay NULL and need their own decision in your denominator.
 
 **A NULL `vote_value` is not a no and not an absence.** A row in `votes` means
-the member was recorded on that motion's vote panel. NULL means recorded, value
-not published. `absent` is a published value and a different fact. Neither is
-the same as unknown. Any percentage over votes must say whether its denominator
-is all rows or only rows with a published value.
+the member was recorded on that motion's vote panel. NULL means this dataset has
+no value for that member; the city's own minutes may still say. `absent` is a
+published value and a different fact. Any percentage over votes must say whether
+its denominator is all rows or only rows with a published value.
 
 ## `meetings.bodies`
 
@@ -59,18 +59,20 @@ The registry every other table scopes to. One row today.
 | `granicus_view_id` | The body's Granicus archive view. Nullable, because PrimeGov carries bodies Granicus does not. |
 | `seat_count` | What a full roster comes to. Not enforced: seats are derived from what the clerk recorded, and a vacancy is a fact about the body. |
 | `is_active` | Whether the body still meets. |
+| `ocd_division_id` | The place the body governs, as an Open Civic Data division id. |
 
 ## `meetings.meetings`
 
 | Field | Meaning |
 | --- | --- |
-| `meeting_id` | Surrogate key. Vendor ids are attributes, because Torrance already moved agendas from Granicus to PrimeGov once. |
+| `permanent_id` | The id to save and cite. NULL until the meeting has been held. |
+| `meeting_id` | Surrogate key, which can change between publishes. Vendor ids are attributes, because Torrance already moved agendas from Granicus to PrimeGov once. |
 | `body_slug` | Which body met. Scope lives in this column rather than in table names. |
 | `meeting_kind` | regular, special, closed-session-only or adjourned. Granicus does not qualify meeting names and PrimeGov does, so the more specific reading wins. |
 | `meeting_date`, `started_at` | Date from Granicus. Clock time comes only from PrimeGov, so `started_at` is nullable and is not part of the natural key. |
 | `duration_seconds` | Length of the recording where one exists, otherwise the last index timestamp, which is the adjournment motion and stops short of the recording's end. |
 | `closed_session_spans` | Ranges in video seconds where the council was in closed session. Between a third and two thirds of a Torrance recording. |
-| `roll_calls` | The clerk's attendance statements, as `[{timeSeconds, present, absent, excused}]`. **Counts, never names**, and they include staff called alongside the members, so a present figure above the seven seats is normal. A count the parser could not read is null rather than 0, because "not stated" and "nobody" are different facts. 128 of 142 meetings carry at least one. |
+| `roll_calls` | The clerk's attendance statements, as `[{timeSeconds, present, absent, excused}]`. **Counts, never names**, and they include staff called alongside the members, so a present figure above the seven seats is normal. A count the parser could not read is null rather than 0, because "not stated" and "nobody" are different facts. 128 of 134 meetings carry at least one. |
 | `granicus_clip_id`, `primegov_meeting_id`, `video_url` | Vendor identifiers and the public video link. |
 
 ## `meetings.agenda_items`
@@ -79,7 +81,8 @@ Items form nested chapters rather than a flat list.
 
 | Field | Meaning |
 | --- | --- |
-| `agenda_item_id` | Primary key. |
+| `permanent_id` | The id to save and cite: the meeting's, then the number the item had when the id was given, or `u1`, `u2` and so on for an item with no number. |
+| `agenda_item_id` | Primary key, which can change between publishes. |
 | `meeting_id` | The meeting. |
 | `ord`, `item_number` | Position in the agenda, and the number the clerk printed. |
 | `title` | The clerk's own agenda title, verbatim. For most of the corpus this is the only searchable description of what an item was about. |
@@ -102,7 +105,7 @@ Ordinance 3956 for a search for Ordinance 3955.
 
 | Field | Meaning |
 | --- | --- |
-| `id_type` | ordinance, resolution, case, apn or address. |
+| `id_type` | ordinance, resolution, case, rfp, apn or address. |
 | `canonical_value` | The normalized form to match on. |
 | `display_value` | How the clerk wrote it in the title. |
 | `record_source` | Which document's text it was read from, which can differ from the item's own. |
@@ -117,7 +120,8 @@ is reachable only through the words in the title.
 | `motion_id` | Primary key. |
 | `meeting_id`, `agenda_item_id` | The meeting, and the item if the clerk filed the motion under one. `agenda_item_id` is nullable and NULL is a real state. |
 | `motion_text`, `moved_by`, `seconded_by` | Verbatim clerk strings. These are the evidence. |
-| `moved_by_person_id`, `seconded_by_person_id` | The resolved people. Derived, and rebuilt on each publish. |
+| `moved_by_member_id`, `seconded_by_member_id` | The resolved members. Derived, and rebuilt on each publish. |
+| `moved_by_person_id`, `seconded_by_person_id` | The same people by `person_id`, which can change. |
 | `motion_verb` | The verb matched against a known list, longest first. NULL on 115 motions, mostly where the clerk typed the recommendation where the verb goes. |
 | `motion_class` | procedural or substantive, derived from the verb. USABLE, not certified: it is an editorial grouping, and it is the filter a published count needs. |
 | `outcome` | approved or declined, as the clerk recorded it. |
@@ -135,9 +139,9 @@ is reachable only through the words in the title.
 | `vote_id` | Primary key. |
 | `motion_id` | The motion. The table is unique on `(motion_id, member_name)`, so the clerk's label is the identity of the panel row. |
 | `member_name` | The clerk's label at that meeting, such as "Councilmember Kalani" or "Mayor Kalani" for the same person before and after an installation. Always the clerk label, never a surname a document happened to print. |
-| `vote_value` | aye, no, absent, abstain, recused, or NULL for recorded but not published. |
+| `vote_value` | aye, no, absent, abstain, recused, or NULL where this dataset has no value. |
 | `vote_value_source` | Which record supplied the value: `action_minutes`, `approved_minutes`, `transcript`, or NULL where none did. |
-| `person_id` | The resolved member. |
+| `member_id`, `person_id` | The resolved member. Save the first: the second can change. |
 | `source_artifact_id` | The archived document the value was read from, a foreign key into `artifacts`. Never NULL beside a non-NULL `vote_value`; the laptop refuses to publish a value that cites nothing. The artifact kind matches the source: `action_minutes` cites a `minutes_pdf`, `approved_minutes` an `approved_minutes_pdf`, `transcript` an `asr_envelope`. |
 
 ## `meetings.members`
@@ -146,7 +150,8 @@ Identity only, by design. No email, no phone, no address, no voter linkage.
 
 | Field | Meaning |
 | --- | --- |
-| `person_id` | Primary key, stable across the corpus. |
+| `member_id` | The id to save and cite, such as `sharon-kalani`. Never changed or reused, even if the name is. |
+| `person_id` | Primary key. An internal number that can change between publishes. |
 | `canonical_name`, `name_source_url` | The name the member uses in office, as the City prints it beside their council title, and the City page or agenda that prints it. Use the name to follow a member across a change of office. |
 | `clerk_labels` | Every label the clerk has used for them. |
 
@@ -156,7 +161,7 @@ The time-varying roster, with half-open bounds.
 
 | Field | Meaning |
 | --- | --- |
-| `person_id`, `body_slug`, `role` | Who, which body, which office. |
+| `member_id`, `person_id`, `body_slug`, `role` | Who, which body, which office. |
 | `valid_from`, `valid_to` | The window. **A NULL is not an unknown date.** NULL `valid_from` means the evidence window starts later than the seat did, never that the seat began on a date nobody knows. NULL `valid_to` means the seat was still held at the end of the window. |
 | `source_ref` | The document the boundary was read off, usually the resolution that installed the officers. A seat closes at the first installation on or after its holder's last sighting and cites that one. |
 
@@ -199,6 +204,17 @@ that rolled back leaves no claim that it happened.
 | `brake_tripped`, `force_reason` | Whether a safety check fired, and the reason recorded for overriding it. |
 | `counts` | Per-table JSON of source, upserted and pruned row counts. All-zero upserts mean the run found nothing changed. |
 
+## `meetings.id_redirects`
+
+Permanent ids that no longer name a row. Look here when a saved id is not in
+`meetings` or `agenda_items`. Empty until the first one is retired.
+
+| Field | Meaning |
+| --- | --- |
+| `old_id` | Primary key: the id you saved. |
+| `new_id` | The id it was merged into, or NULL if it was withdrawn. |
+| `changed_on` | The date that happened. |
+
 ## `meetings.v_votes`
 
 Joins a vote to its motion, agenda item, meeting and body, plus the member the
@@ -206,7 +222,8 @@ vote resolves to, and every join is LEFT. A motion filed under no agenda item
 and a vote whose label has not resolved to a person are both real states, and
 an inner join would silently drop exactly the rows a reader is most likely
 checking on. Carries `source_artifact_id`, `panel_status`, `record_source` and
-`vote_gap_reason` through.
+`vote_gap_reason` through, with `member_id`, `meeting_permanent_id` and
+`item_permanent_id`.
 
 ## `meetings.v_vote_sources`
 

@@ -3,6 +3,33 @@
 Notable changes to this dataset and its documentation. Dates are the date of
 publication.
 
+## 2026-12-29, second publish
+
+### Added
+
+- `permanent_id` on every meeting that has taken place and on its agenda items,
+  such as `torrance-ca/city-council/2026-07-21/8a`. Save and cite this id. The
+  numeric ids can change in any publish.
+- `member_id` on `members`, `seats` and `votes`, such as `sharon-kalani`, and
+  `moved_by_member_id` and `seconded_by_member_id` on `motions`.
+- The table `id_redirects`, which says where a permanent id went if its item was
+  merged or withdrawn. It is empty today.
+- `bodies.ocd_division_id`, the place the council governs.
+- `member_id`, `meeting_permanent_id` and `item_permanent_id` at the end of the
+  view `v_votes`.
+
+### Updated
+
+- Three `record_conflict_note` texts are reworded. The votes are unchanged.
+
+### Removed
+
+- Eight entries that were not council meetings: one the city cancelled
+  (2024-12-03), six recordings on dates with no council meeting (2024-12-05,
+  2024-12-18, 2025-01-07, 2025-02-18, 2025-03-11 and 2025-04-01), and a Civil
+  Service Commission meeting (2025-12-08). With them went 36 agenda items, 12
+  item identifiers and 9 provenance records. They held no motions and no votes.
+
 ## 2026-12-29
 
 ### Corrected
