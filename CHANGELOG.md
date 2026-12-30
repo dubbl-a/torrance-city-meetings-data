@@ -28,21 +28,17 @@ That makes 10,525 vote rows, 10,498 of them with a published value.
 - 270 blank votes are filled, on 39 motions from 2022 to 2026. They were read one
   at a time from the City Clerk's announcement in the recording, or from the
   approved minutes. They include all 14 motions of 2022-09-13 that were blank,
-  three of them divided: items 6F and 9F and the rent ordinance under item 10A.
+  three of them divided: items 6F and 9F and a motion on the rent ordinance under
+  item 10A.
 - Six absences that had no row: 2025-06-17 item 9B, 2026-11-03 item 10A,
   2026-11-17 items 8E and 9A, 2026-12-08 item 5 and 2026-12-15 item 10A.
-- `vote_clip_<id>` rows in `artifacts`: about two minutes of sound around a vote,
+- `vote_clip_<id>` rows in `artifacts`: one to two minutes of sound around a vote,
   cited where the meeting has no transcript here. `v_vote_sources` links the
   recording for them.
 - `record_conflict_note` on six of the 39, where the approved minutes print a count
   that does not fit the members they name.
 
 That makes 10,499 vote rows with a published value and 27 without.
-
-### Updated
-
-- `vote_gap_detail` now says in plain words what a program could not do, and makes
-  no claim about what a city document says.
 
 ## 2026-12-29, third publish
 

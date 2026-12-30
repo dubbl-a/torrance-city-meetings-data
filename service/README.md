@@ -65,8 +65,10 @@ open the home page and try both example addresses on it. Then time it:
 npm run time -- https://the-address
 ```
 
-That sends about 120 requests in a minute. It fails if any of them fails, or if
-fewer than 95 of 100 searches come back within half a second.
+That sends about 120 requests in a minute. It stops at the first one that fails,
+and it fails if fewer than 95 of 100 searches come back within half a second. The
+answers stay in the cache for five minutes, so wait that long before running it
+again.
 
 ## Roll back
 

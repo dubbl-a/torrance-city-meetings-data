@@ -208,10 +208,10 @@ describe('when the database fails', () => {
 });
 
 describe('every web answer', () => {
-  it('may be kept for five minutes when it succeeded, and never when it failed', async () => {
+  it('may be kept for five minutes and no longer when it succeeded, and never when it failed', async () => {
     fakeDatabase(search);
     for (const path of ['/', '/robots.txt', '/v1/search?q=parks']) {
-      expect((await ask(path)).headers.get('cache-control'), path).toBe('public, max-age=300');
+      expect((await ask(path)).headers.get('cache-control'), path).toBe('public, max-age=300, must-revalidate');
     }
     for (const path of ['/nowhere', '/v1/search']) {
       expect((await ask(path)).headers.get('cache-control'), path).toBe('no-store');

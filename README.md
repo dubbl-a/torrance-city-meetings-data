@@ -51,8 +51,10 @@ members, 16 seats and 2,439 provenance records. Of the 10,525 vote rows, 10,498
 carry a published vote value and 27 do not. Counts are as of 2026-12-29.
 
 The 27 blanks sit on four motions: 2022-07-12 item 6E, 2023-01-20 item 6A,
-2025-05-20 item 1 and the first vote on 2026-12-15 item 8E. The records found so
-far do not show who voted on them, or how.
+2025-05-20 item 1 and the first vote on 2026-12-15 item 8E. No record found so far
+shows how each member voted. The minutes of 2022-07-12 print 7-0 for a vote taken
+right after a new council was sworn in, when six members were in office. That
+vote's rows list the old council, as the city's vote page does.
 
 The maintainer republishes after each meeting cycle. To see when your copy was
 last written and what landed in it, read `meetings.publish_runs`, which has one
@@ -239,8 +241,7 @@ procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally mixes these with decisions. Filter on
 `motion_class`, and say which filter you used. A further 118 motions have no verb
 the parser recognized, mostly because the clerk typed the staff recommendation
-where the verb goes; those are NULL rather than guessed at, and they need their own
-decision in your denominator.
+where the verb goes; those are NULL, so say how your denominator treats them.
 
 **`panel_status` says whether the member list is whole.** Granicus's vote-panel
 page crashes on the row of any member who recused or abstained and returns the
@@ -297,10 +298,9 @@ carry no copyright claim from this project. If you use the data, a link back to
 
 ## Reporting a data error
 
-If a row disagrees with the city's own document, that is a bug and the
-maintainer wants to know. Open an issue using the data error template, which
-asks for the meeting date, the item number, what the source says, what the table
-says, and a link to the source. With those five a report is quick to check.
+If a row disagrees with the city's own document, that is a bug. Open an issue
+using the data error template, which asks for the meeting date, the item number,
+what the source says, what the table says, and a link to the source.
 
 ## Contributing
 

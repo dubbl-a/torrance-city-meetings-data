@@ -33,7 +33,9 @@ export default {
     if (status === 405) headers.set('allow', route === '/mcp' ? 'POST' : 'GET, HEAD');
     if (status === 429) headers.set('retry-after', '60');
     if (route.startsWith('/v1/')) headers.set('access-control-allow-origin', '*');
-    headers.set('cache-control', status === 200 && route !== '/mcp' ? 'public, max-age=300' : 'no-store');
+    // Without must-revalidate Cloudflare keeps serving an old answer for as long as
+    // the database is down, and a corrected vote would stay wrong with it.
+    headers.set('cache-control', status === 200 && route !== '/mcp' ? 'public, max-age=300, must-revalidate' : 'no-store');
     // The only line written. Never add the question, the id, the address or the URL.
     console.log({ route, status, ms: Date.now() - started, results: answer.results ?? 0 });
     return response;

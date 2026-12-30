@@ -145,7 +145,7 @@ is reachable only through the words in the title.
 | `vote_value` | aye, no, absent, abstain, recused, or NULL where this dataset has no value. |
 | `vote_value_source` | Which record supplied the value: `action_minutes`, `approved_minutes`, `transcript`, or NULL where none did. |
 | `member_id`, `person_id` | The resolved member. Save the first: the second can change. |
-| `source_artifact_id` | The archived document the value was read from, a foreign key into `artifacts`. Never NULL beside a non-NULL `vote_value`; the laptop refuses to publish a value that cites nothing. The artifact kind matches the source: `action_minutes` cites a `minutes_pdf`, `approved_minutes` an `approved_minutes_pdf`, `transcript` an `asr_envelope` or the motion's own `vote_clip_<id>`. |
+| `source_artifact_id` | The archived document the value was read from, a foreign key into `artifacts`. Never NULL beside a non-NULL `vote_value`; a value that cites nothing stops the publish. The artifact kind matches the source: `action_minutes` cites a `minutes_pdf`, `approved_minutes` an `approved_minutes_pdf`, `transcript` an `asr_envelope` or the motion's own `vote_clip_<id>`. |
 
 ## `meetings.members`
 
@@ -190,7 +190,7 @@ traced to the bytes it was read from.
 A `vote_panel_<id>` row with `http_status` 500 is the partial panel Granicus
 returns when its renderer crashes on a recusal row; its motion carries
 `panel_status = 'partial'`. An `asr_envelope` is the maintainer's transcription of
-the recording, so its `source_url` starts with `local:`. A `vote_clip_<id>` is about
+the recording, so its `source_url` starts with `local:`. A `vote_clip_<id>` is one to
 two minutes of sound around the motion with that `granicus_meta_id`. Every
 `transcript` value was read from one of these, whose `sha256` covers those bytes.
 
