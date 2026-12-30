@@ -139,41 +139,41 @@
       "kind": "disabled-module",
       "module": "data-pipelines",
       "what": "modules.data-pipelines disabled",
-      "why": "this repo is documentation and SQL only: no application code, no database it owns, nothing to deploy, no test suite and no LLM output surface, so the module's rules would load on paths that do not exist here",
+      "why": "this repo runs no pipeline: the data is built and published from a private repository",
       "decided": "2026-09-08"
     },
     {
       "kind": "disabled-module",
       "module": "database",
       "what": "modules.database disabled",
-      "why": "this repo is documentation and SQL only: no application code, no database it owns, nothing to deploy, no test suite and no LLM output surface, so the module's rules would load on paths that do not exist here",
+      "why": "this repo owns no database: schema.sql is a copy of the DDL the publisher applies",
       "decided": "2026-09-08"
     },
     {
       "kind": "disabled-module",
       "module": "deployment",
       "what": "modules.deployment disabled",
-      "why": "this repo is documentation and SQL only: no application code, no database it owns, nothing to deploy, no test suite and no LLM output surface, so the module's rules would load on paths that do not exist here",
+      "why": "the one thing deployed from here is the search service, by hand, and service/README.md holds the steps",
       "decided": "2026-09-08"
     },
     {
       "kind": "disabled-module",
       "module": "testing",
       "what": "modules.testing disabled",
-      "why": "this repo is documentation and SQL only: no application code, no database it owns, nothing to deploy, no test suite and no LLM output surface, so the module's rules would load on paths that do not exist here",
+      "why": "the one test suite here belongs to the search service, whose own CI job runs it",
       "decided": "2026-09-08"
     },
     {
       "kind": "disabled-module",
       "module": "llm-output",
       "what": "modules.llm-output disabled",
-      "why": "this repo is documentation and SQL only: no application code, no database it owns, nothing to deploy, no test suite and no LLM output surface, so the module's rules would load on paths that do not exist here",
+      "why": "nothing here writes or publishes model output",
       "decided": "2026-09-08"
     }
   ],
   "ratchet": {
-    "README.md": 315,
-    "DATA-DICTIONARY.md": 227,
+    "README.md": 314,
+    "DATA-DICTIONARY.md": 249,
     "coload:bytes": 32142
   },
   "ratchetRaises": [
@@ -197,6 +197,13 @@
       "to": 227,
       "why": "columns published since September (record_source, the printed-agenda fields, vote_gap_*, record_conflict_*, artifact derivation) each need a row",
       "decided": "2026-12-23"
+    },
+    {
+      "path": "DATA-DICTIONARY.md",
+      "from": 227,
+      "to": 250,
+      "why": "permanent ids: a row on each table that carries one, the member ids beside the person ids, and a section for the new id_redirects table, and the 15 columns that had no entry",
+      "decided": "2026-12-29"
     }
   ]
 }

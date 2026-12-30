@@ -5,8 +5,8 @@
 The public documentation home for a read-only Postgres dataset of Torrance City
 Council decisions: meetings, agenda items, motions, per-member votes and seats,
 hosted on Neon and read by anyone who asks the maintainer for the connection
-string. This repository holds documentation, a schema file and example queries.
-It holds no application code and no data.
+string. This repository holds documentation, a schema file, example queries and,
+in `service/`, the code of a search service. It holds no data.
 
 ## Core principle
 
@@ -28,8 +28,9 @@ memory; re-run the count before changing one.
 
 ## Stack
 
-No stack. Markdown, SQL and a GitHub issue template. There is no package
-manifest, no build and no test suite, which is why `check:docs` and
+Markdown, SQL and a GitHub issue template, plus the search service, which has its
+own README in `service/`. Outside that folder there is no package manifest, no
+build and no test suite, which is why `check:docs` and
 `check:house` are not wired as npm scripts here: run `node .house/check.mjs`
 directly.
 
@@ -85,9 +86,9 @@ with `scripts/house/scan-dist-secrets.mjs`.
 ## Deviations from house
 
 Five modules are disabled: `data-pipelines`, `database`, `deployment`, `testing`
-and `llm-output`. This repository has no application code, no database it owns,
-nothing to deploy, no test suite and no LLM output surface, so each of those
-modules would load rules scoped to paths that do not exist. Recorded in
+and `llm-output`. This repository owns no database and has no pipeline and no LLM
+output surface. Its one deploy and its one test suite belong to the search
+service, and `service/README.md` covers both. Recorded in
 `house.json`'s `deviations` array, dated, with the why; `house.json` is the
 source of truth and this section mirrors it.
 

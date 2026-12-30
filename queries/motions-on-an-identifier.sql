@@ -1,12 +1,12 @@
 -- Every motion on a given ordinance, resolution, case or address number.
 --
 -- Answers: what did the council do about Resolution 2026-66, and when? Edit the
--- params row. id_type is one of ordinance, resolution, case, apn or address;
+-- params row. id_type is one of ordinance, resolution, case, rfp, apn or address;
 -- canonical_value is the normalized form the parser stored, and display_value
--- is how the clerk wrote it in the agenda title.
+-- is how the agenda prints it.
 --
--- Caveat: identifiers are pulled from the clerk's agenda title, so an item that
--- carries a number only inside its staff report will not be found here. Most of
+-- Caveat: identifiers are read from the agenda, so an item that carries a
+-- number only inside its staff report will not be found here. Most of
 -- the agenda has no identifier at all, and the words in the title are the only
 -- way to reach it.
 
