@@ -26,5 +26,9 @@
     "cf": "1.4.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "//overrides": "Cloudflare's development tools pin ws 8.23.1, which has four known flaws. Remove this once miniflare asks for 8.23.4 or later.",
+  "overrides": {
+    "ws": "8.23.4"
   }
 }

@@ -5,11 +5,19 @@ publication.
 
 ## 2027-01-01
 
+### Changed
+
+- This repository is no longer actively maintained. The README says so at the top and
+  points to [torrancewatch.org](https://torrancewatch.org) for updates.
+
 ### Added
 
 - The meeting of 2025-02-11, from its approved minutes: the city has no recording
-  of it. That makes 135 meetings, 1,525 motions and 10,560 vote rows, 10,533 of
-  them with a published value.
+  of it.
+- 12 earlier meetings. The record now starts on 2022-01-11 instead of 2022-06-14:
+  147 meetings, 1,694 motions and 11,736 vote rows, 11,611 of them with a published
+  value. The votes of 2022-01-11 are blank, because its approved minutes could not
+  be found online.
 - `no_vote_taken` in `motions.vote_gap_reason`, for a motion that was never voted
   on. It has no vote rows, and none are missing.
 
