@@ -19,13 +19,14 @@ only exception, and the README says in one sentence that readers can ignore it.
 
 ## Generated content
 
-`schema.sql` is generated in the private torrance-watch repository. It holds the
-tables and views the publisher applies to the database, without the login and the
-search functions, so that it runs in anyone's empty Postgres. Hand edits to it are
-not applied to the database and are lost on the next copy. Fix the publisher, not
-the file. The row counts in `README.md` and
-`CHANGELOG.md` are likewise read off the live database rather than written from
-memory; re-run the count before changing one.
+Everything but the maintainer tooling is written in the private south-bay-data
+repository and copied here: change it there first. `schema.sql` is generated there.
+It holds the tables and views the publisher applies to the database, without the
+login and the search functions, so that it runs in anyone's empty Postgres. Hand
+edits to it are not applied to the database and are lost on the next copy. Fix the
+publisher, not the file. The row counts in `README.md` and `CHANGELOG.md` are
+likewise read off the live database rather than written from memory; re-run the
+count before changing one.
 
 ## Stack
 

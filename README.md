@@ -45,10 +45,10 @@ spoke at a meeting do not appear here at all.
 
 ## Coverage and freshness
 
-134 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,291
-agenda items, 1,520 motions, 10,525 vote rows, 1,096 item identifiers, 14
-members, 16 seats and 2,439 provenance records. Of the 10,525 vote rows, 10,498
-carry a published vote value and 27 do not. Counts are as of 2026-12-29.
+135 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,317
+agenda items, 1,525 motions, 10,560 vote rows, 1,100 item identifiers, 14
+members, 16 seats and 2,454 provenance records. Of the 10,560 vote rows, 10,533
+carry a published vote value and 27 do not. Counts are as of 2027-01-01.
 
 The 27 blanks sit on four motions: 2022-07-12 item 6E, 2023-01-20 item 6A,
 2025-05-20 item 1 and the first vote on 2026-12-15 item 8E. No record found so far
@@ -240,7 +240,7 @@ settled, so carry the column through into anything you publish.
 **A raw motion count is misleading.** Roughly a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally mixes these with decisions. Filter on
-`motion_class`, and say which filter you used. A further 118 motions have no verb
+`motion_class`, and say which filter you used. A further 119 motions have no verb
 the parser recognized, mostly because the clerk typed the staff recommendation
 where the verb goes; those are NULL, so say how your denominator treats them.
 
@@ -262,22 +262,22 @@ clerk wrote that night.
 
 ## Known gaps
 
-Four meetings are missing: 2024-04-12, 2024-05-02, 2024-10-10 and 2025-02-11. The
-City Clerk has approved minutes for each, but the city's recording index, which
-the list of meetings is built from, has no entry for them.
+No council meeting is known to be missing. The city's recording index, which the
+list of meetings is built from, has no entry for 2025-02-11, so that meeting has no
+recording here and its motions and votes come from the approved minutes.
 
 For four others (2022-07-26, 2023-04-25, 2024-07-02 and 2024-07-30) the index
-holds captions instead of an agenda, so their motions and votes come from the
-approved minutes, marked `record_source = 'approved_minutes'`. So do five motions
-the index left out, one on 2023-04-11 and four on 2023-12-19.
+holds captions instead of an agenda, so theirs come from the approved minutes too,
+as do five motions the index left out, one on 2023-04-11 and four on 2023-12-19.
+All are marked `record_source = 'approved_minutes'`.
 
 Vote values lag the meeting. Minutes are ratified weeks later, so recent
 meetings arrive with `vote_value` blank and fill in on a later publish.
 
 43 motions have a partial vote panel, for the reason given above. None of them has
-a blank value today. Another 74 have no panel. `motions.panel_status` marks each.
+a blank value today. Another 79 have no panel. `motions.panel_status` marks each.
 
-On 45 motions the city's records differ, most often on who moved or seconded, or
+On 52 motions the city's records differ, most often on who moved or seconded, or
 one does not add up. `motions.record_conflict_note` says what each states.
 
 Nobody has compared every vote in the approved minutes with this data. A vote can

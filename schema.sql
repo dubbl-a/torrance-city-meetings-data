@@ -1,3 +1,4 @@
+
 -- The decision record of the City Council of Torrance, California: its tables
 -- and views, without their rows. It runs in an empty Postgres (15 or later).
 --
@@ -311,8 +312,10 @@ ALTER TABLE meetings.item_identifiers ADD COLUMN IF NOT EXISTS record_source tex
 
 -- ── Why a vote is blank ───────────────────────────────────────────────────
 -- A reason describes this dataset, never the council: the city's documents may
--- still say how members voted. A motion with any filled vote has no reason.
+-- still say how members voted. The one exception is no_vote_taken: there was no
+-- vote, so nothing is missing. A motion with any filled vote has no reason.
 -- vote_gap_reason is one of these codes, and vote_gap_detail its sentence:
+--   no_vote_taken         No vote was taken on this motion, as the cited file shows.
 --   records_disagree      As read by a program, two records of this vote disagree.
 --   tally_mismatch        As read by a program, the count for this vote does not match the members named or present.
 --   mover_mismatch        A program could not tell which vote in the minutes belongs to this motion.

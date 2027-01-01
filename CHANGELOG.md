@@ -3,6 +3,21 @@
 Notable changes to this dataset and its documentation. Dates are the date of
 publication.
 
+## 2027-01-01
+
+### Added
+
+- The meeting of 2025-02-11, from its approved minutes: the city has no recording
+  of it. That makes 135 meetings, 1,525 motions and 10,560 vote rows, 10,533 of
+  them with a published value.
+- `no_vote_taken` in `motions.vote_gap_reason`, for a motion that was never voted
+  on. It has no vote rows, and none are missing.
+
+### Corrected
+
+- The README listed 2024-04-12, 2024-05-02 and 2024-10-10 as missing meetings. The
+  council did not meet on those dates.
+
 ## 2026-12-30
 
 ### Added
