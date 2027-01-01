@@ -4,7 +4,7 @@ One Cloudflare Worker in front of the dataset's two search functions, so that AI
 apps and programs can use it without a password. It returns records and never
 writes an answer.
 
-**It is not running yet.** Its public address will replace this line.
+**It is not running,** so it has no public address.
 
 | Address | Answer |
 | --- | --- |
@@ -15,7 +15,8 @@ writes an answer.
 
 ## Run and test
 
-Needs Node 22.19 or later.
+Needs Node 22.19 or later. This folder is its own npm package, with its own
+`tsconfig.json` and tests, so run these from inside it:
 
 ```bash
 npm ci
@@ -24,7 +25,7 @@ npm test
 npm run dev
 ```
 
-`npm run dev` reads the secret below from a file named `.dev.vars` in this
+`npm run dev` reads the secret below from a file named `.dev.vars` in this <!-- docs-drift-ignore: a script in this folder's package.json -->
 folder, which git ignores. It has to be a Neon address, because the driver speaks
 Neon's HTTP protocol.
 

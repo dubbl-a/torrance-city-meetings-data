@@ -1,5 +1,10 @@
 # Torrance City Council decisions, as a database
 
+> **This repository is not actively maintained, as of 2027-01-01.** Its text, counts
+> and code stay as they were on that date. For updates, see
+> [torrancewatch.org](https://torrancewatch.org). You can still open an issue, but a
+> reply may be slow or may not come.
+
 This repository is the documentation home for a read-only Postgres dataset of
 what the Torrance City Council decided: its meetings, the agenda items it took
 up, the motions made on them, and how each member was recorded voting. The data
@@ -45,18 +50,19 @@ spoke at a meeting do not appear here at all.
 
 ## Coverage and freshness
 
-135 meetings, from 2022-06-14 through 2026-12-15. Within that window: 5,317
-agenda items, 1,525 motions, 10,560 vote rows, 1,100 item identifiers, 14
-members, 16 seats and 2,454 provenance records. Of the 10,560 vote rows, 10,533
-carry a published vote value and 27 do not. Counts are as of 2027-01-01.
+147 meetings, from 2022-01-11 through 2026-12-15. Within that window: 5,822
+agenda items, 1,694 motions, 11,736 vote rows, 1,192 item identifiers, 14
+members, 16 seats and 2,643 provenance records. Of the 11,736 vote rows, 11,611
+carry a published vote value and 125 do not. Counts are as of 2027-01-01.
 
-The 27 blanks sit on four motions: 2022-07-12 item 6E, 2023-01-20 item 6A,
-2025-05-20 item 1 and the first vote on 2026-12-15 item 8E. No record found so far
-shows how each member voted. The minutes of 2022-07-12 print 7-0 for a vote taken
-right after a new council was sworn in, when six members were in office. That
-vote's rows list the old council, as the city's vote page does.
+91 of the blanks are the whole meeting of 2022-01-11, whose approved minutes could
+not be found online. The other 34 sit on five motions: 2022-01-25 item 9I (its minutes
+print "6-0" and name a no vote), 2022-07-12 item 6E, 2023-01-20 item 6A, 2025-05-20
+item 1 and the first vote on 2026-12-15 item 8E. The minutes of 2022-07-12 print 7-0
+for a vote taken right after a new council was sworn in, when six members were in
+office. That vote's rows list the old council, as the city's vote page does.
 
-The maintainer republishes after each meeting cycle. To see when your copy was
+The database can be newer than the counts on this page. To see when your copy was
 last written and what landed in it, read `meetings.publish_runs`, which has one
 row per applied run with a per-table JSON breakdown of source, upserted and
 pruned row counts. `queries/freshness.sql` prints it.
@@ -86,7 +92,7 @@ on more than one record, but each value names the single record it came from.
 | Source | Window | What it is |
 | --- | --- | --- |
 | `action_minutes` | 2022-10-11 to 2024-11-19 | PrimeGov ACTION Minutes, which describe themselves as provisional on their own first page |
-| `approved_minutes` | 2022-06-14 onward | Minutes ratified by the City Clerk and Mayor, from Laserfiche |
+| `approved_minutes` | 2022-01-25 onward | Minutes ratified by the City Clerk and Mayor, from Laserfiche |
 | `transcript` | 2022-06-14 onward | The City Clerk's spoken announcement of the result, from a transcript of the meeting or a short clip of its recording |
 | none | all windows | The member was recorded and no value could be published. `motions.vote_gap_reason` gives the reason where one is recorded |
 
@@ -240,7 +246,7 @@ settled, so carry the column through into anything you publish.
 **A raw motion count is misleading.** Roughly a third of motions are
 procedural: adjourn, waive further reading, accept and file, close the public
 hearing. An unfiltered tally mixes these with decisions. Filter on
-`motion_class`, and say which filter you used. A further 119 motions have no verb
+`motion_class`, and say which filter you used. A further 134 motions have no verb
 the parser recognized, mostly because the clerk typed the staff recommendation
 where the verb goes; those are NULL, so say how your denominator treats them.
 
@@ -266,20 +272,19 @@ No council meeting is known to be missing. The city's recording index, which the
 list of meetings is built from, has no entry for 2025-02-11, so that meeting has no
 recording here and its motions and votes come from the approved minutes.
 
-For four others (2022-07-26, 2023-04-25, 2024-07-02 and 2024-07-30) the index
-holds captions instead of an agenda, so theirs come from the approved minutes too,
+For six others (2022-03-15, 2022-04-01, 2022-07-26, 2023-04-25, 2024-07-02 and
+2024-07-30) the index has no agenda, so theirs come from the approved minutes too,
 as do five motions the index left out, one on 2023-04-11 and four on 2023-12-19.
 All are marked `record_source = 'approved_minutes'`.
 
 Vote values lag the meeting. Minutes are ratified weeks later, so recent
 meetings arrive with `vote_value` blank and fill in on a later publish.
 
-43 motions have a partial vote panel, for the reason given above. None of them has
-a blank value today. Another 79 have no panel. `motions.panel_status` marks each.
+45 motions have a partial vote panel, for the reason given above. None of them has
+a blank value today. Another 94 have no panel. `motions.panel_status` marks each.
 
 On 52 motions the city's records differ, most often on who moved or seconded, or
 one does not add up. `motions.record_conflict_note` says what each states.
-
 Nobody has compared every vote in the approved minutes with this data. A vote can
 be missing, as some taken in closed session are (2023-10-24 is one), under the
 wrong item, or here twice, so check one that matters against the city's minutes.
@@ -305,10 +310,5 @@ what the source says, what the table says, and a link to the source.
 
 ## Contributing
 
-Corrections, query contributions and documentation fixes are welcome by pull
-request against `main`. The queries in `queries/` should run as written against
-the live database and carry a header comment saying what they answer and where
-they mislead.
-
-`schema.sql` is generated, so open an issue instead of editing it. You can ignore
+Pull requests may not be reviewed. `schema.sql` is generated, and you can ignore
 `CLAUDE.md`, `house.json`, `.house/`, `.claude/` and `scripts/house/`.

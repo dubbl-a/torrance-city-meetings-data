@@ -1,5 +1,5 @@
 import { exports } from 'cloudflare:workers';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import config from '../cloudflare.config.ts';
 import { fakeDatabase, refused, row } from './fake-database.ts';
 import dates from './fixtures/dates.json';
@@ -78,6 +78,13 @@ describe('the log', () => {
 });
 
 describe('the limits', () => {
+  // The stand-in for Cloudflare's limiter starts a new count on each clock minute,
+  // so a test that crosses one sees no refusal. Wait out a minute's last 10 seconds.
+  beforeEach(async () => {
+    const left = 60_000 - (Date.now() % 60_000);
+    if (left < 10_000) await new Promise((done) => setTimeout(done, left + 50));
+  }, 15_000);
+
   it('stop one address after 120 requests a minute, and nobody else', async () => {
     const asked = fakeDatabase(row({ answer: pickleball }));
     const statuses = await Promise.all(Array.from({ length: 121 }, async () => (await from('192.0.2.1', '/v1/search?q=a')).status));

@@ -4,7 +4,7 @@ import { FAILED, findDecisions, getDecision, Problem } from './database.ts';
 import { showDecision, showResults } from './decisions.ts';
 import { decisionInput, searchInput } from './input.ts';
 
-const SEARCH = `Search what the City Council of Torrance, California decided, from June 2022 on: agenda items, the motions made on them, and how members voted.
+const SEARCH = `Search what the City Council of Torrance, California decided, from January 2022 on: agenda items, the motions made on them, and how members voted.
 
 Always send key_words as well as query. Without them the right item is often missed: in a test of 51 questions, a right result was in the first five for 45 with key words and for 38 without. Write 5 to 13 words that name the subject the way an official agenda would, and include synonyms. For "Can I sell food I cook at home?" send "microenterprise home kitchen operations MEHKO cottage food permit ordinance".
 
